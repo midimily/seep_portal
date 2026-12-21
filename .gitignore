@@ -1,0 +1,5 @@
+.DS_Store
+__pycache__/
+output/*.zip
+/output/pdf/seep-im-1.0-concept.pdf
+/docs/seep-im-1.0.md

@@ -1,0 +1,185 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Seep: Dream Journal for iPhone</title>
+  <meta name="description" content="A private dream journal for iPhone. Write down a dream, explore an illustrated scene by touch, and keep a moment as a wallpaper or a seven-second video postcard.">
+  <meta name="theme-color" content="#fdfbf9">
+  <link rel="canonical" href="https://seep.im/">
+  <link rel="icon" href="assets/icon.png" type="image/png">
+  <link rel="apple-touch-icon" href="assets/icon.png">
+  <link rel="preload" href="assets/fonts/eb-garamond.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="assets/fonts/eb-garamond-italic.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="site.css">
+  <script defer src="site.js"></script>
+</head>
+<body id="top">
+  <svg class="symbols" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+    <symbol id="spark" viewBox="0 0 24 30">
+      <path d="M12 0C13.4 11.3 14 12.5 24 15 14 17.5 13.4 18.7 12 30 10.5 18.7 10 17.5 0 15 10 12.5 10.5 11.3 12 0Z"/>
+    </symbol>
+    <symbol id="play" viewBox="0 0 20 20">
+      <path d="M4 3.55a1.6 1.6 0 0 1 2.43-1.37l10.64 6.45a1.6 1.6 0 0 1 0 2.74L6.43 17.82A1.6 1.6 0 0 1 4 16.45z"/>
+    </symbol>
+    <symbol id="lock" viewBox="0 0 24 24">
+      <g stroke="currentColor" stroke-width="1.7" fill="none" stroke-linecap="round">
+        <rect x="4.5" y="10" width="15" height="11.5" rx="3"/>
+        <path d="M7.5 10V7a4.5 4.5 0 0 1 9 0v3M12 15v2"/>
+      </g>
+    </symbol>
+  </svg>
+  <a class="skip" href="#main">Skip to content</a>
+  <header class="wrap masthead">
+    <a class="brand" href="#top" aria-label="Seep home"><img src="assets/icon.png" width="44" height="44" alt="">seep</a>
+    <nav aria-label="Main">
+      <a href="#scenes">Scenes</a>
+      <a class="about-link" href="#app">How it works</a>
+      <a href="privacy/">Privacy</a>
+      <a href="support/">Support</a>
+    </nav>
+  </header>
+
+  <main id="main">
+    <section class="hero" aria-labelledby="tagline">
+      <svg class="tide" viewBox="0 0 1440 132" preserveAspectRatio="none" fill="none" aria-hidden="true">
+        <path d="M-10 59C200 167 471 -8 742 76S1174 88 1450 8"/>
+        <path d="M-10 73C200 173 471 5 742 89S1174 98 1450 23"/>
+        <path d="M-10 87C214 186 468 14 742 101S1174 111 1450 38"/>
+      </svg>
+      <div class="wrap hero-inner">
+        <div class="intro">
+          <h1 id="tagline">seep into <em>mind</em></h1>
+          <p class="subtitle">A private dream journal for iPhone.</p>
+          <p class="summary">Write down what you remember. Keep just the words, or explore an illustrated scene by touch.</p>
+          <div class="actions">
+            <a class="watch" data-postcard="sea" href="assets/postcards/farther.mp4">
+              <svg aria-hidden="true"><use href="#play"/></svg>Watch a 7-second postcard
+            </a>
+            <span class="private"><svg aria-hidden="true"><use href="#lock"/></svg>No account needed</span>
+          </div>
+        </div>
+        <div class="arch">
+          <svg aria-hidden="true" class="stars" viewBox="0 0 640 440">
+            <use href="#spark" x="55" y="126" width="23" height="29"/>
+            <use href="#spark" x="82" y="108" width="10" height="13"/>
+            <use href="#spark" x="4" y="345" width="10" height="13"/>
+            <use href="#spark" x="536" y="57" width="9" height="12"/>
+            <use href="#spark" x="597" y="191" width="27" height="34"/>
+            <use href="#spark" x="579" y="224" width="13" height="16"/>
+          </svg>
+          <img src="assets/scenes/sea.webp" width="960" height="1707" fetchpriority="high" alt="A small rowboat faces the glowing window of a house on the sea under a crescent moon.">
+        </div>
+      </div>
+    </section>
+
+    <section class="wrap scenes" id="scenes" aria-labelledby="scene-title">
+      <h2 id="scene-title">Explore a dream by touch</h2>
+      <div class="gallery">
+        <a class="scene" href="assets/postcards/farther.mp4" data-postcard="sea">
+          <div class="landscape">
+            <img src="assets/scenes/approach.webp" srcset="assets/scenes/approach-640.webp 640w, assets/scenes/approach.webp 960w" sizes="(max-width: 700px) 90vw, 30vw" alt="" width="960" height="1707">
+            <span class="play"><svg aria-hidden="true"><use href="#play"/></svg></span>
+          </div>
+          <h3>House by the sea</h3>
+          <p>Row toward the house. Watch it drift away.</p>
+          <span class="sr-only">Play sample postcard</span>
+        </a>
+        <a class="scene" href="assets/postcards/forest.mp4" data-postcard="forest">
+          <div class="landscape">
+            <img src="assets/scenes/reveal.webp" srcset="assets/scenes/reveal-640.webp 640w, assets/scenes/reveal.webp 960w" sizes="(max-width: 700px) 90vw, 30vw" alt="" width="960" height="1707">
+            <span class="play"><svg aria-hidden="true"><use href="#play"/></svg></span>
+          </div>
+          <h3>Misty forest</h3>
+          <p>Brush away the fog to find a hidden light.</p>
+          <span class="sr-only">Play sample postcard</span>
+        </a>
+        <a class="scene" href="assets/postcards/city.mp4" data-postcard="city">
+          <div class="landscape">
+            <img src="assets/scenes/float.webp" srcset="assets/scenes/float-640.webp 640w, assets/scenes/float.webp 960w" sizes="(max-width: 700px) 90vw, 30vw" alt="" width="960" height="1707">
+            <span class="play"><svg aria-hidden="true"><use href="#play"/></svg></span>
+          </div>
+          <h3>Floating city</h3>
+          <p>Guide a lantern above the rooftops.</p>
+          <span class="sr-only">Play sample postcard</span>
+        </a>
+      </div>
+    </section>
+
+    <section class="studio" id="app" aria-labelledby="app-title">
+      <div class="wrap studio-inner">
+        <div class="steps">
+          <h2 id="app-title">What stayed with you?</h2>
+          <div class="modes" role="group" aria-label="Explore Seep on iPhone" hidden>
+            <button type="button" aria-pressed="true">Write</button>
+            <button type="button" aria-pressed="false">Explore</button>
+            <button type="button" aria-pressed="false">Keep</button>
+          </div>
+          <div class="step-list" aria-live="polite">
+            <div class="step">
+              <h3>Write a few words</h3>
+              <p>A place, a feeling, a glimpse of light. Save just the words and come back to them in your collection.</p>
+            </div>
+            <div class="step">
+              <h3>Enter the dream</h3>
+              <p>Choose a scene or try a suggestion on supported devices. Change the light or movement without changing your original words.</p>
+            </div>
+            <div class="step">
+              <h3>Keep this moment</h3>
+              <p>Save your favorite moment as a wallpaper or a seven-second silent video postcard. Preview it before you share.</p>
+            </div>
+          </div>
+        </div>
+        <div class="phone" id="phone">
+          <img loading="lazy" src="assets/screens/create.webp" width="780" height="1695" alt="Seep’s Create screen offers Save only, Enter dream and three samples.">
+          <img loading="lazy" hidden src="assets/screens/city-drag.webp" width="780" height="1695" alt="The Floating city scene with a lantern above the rooftops and directional controls.">
+          <img loading="lazy" hidden src="assets/screens/postcard-editor.webp" width="780" height="1695" alt="The postcard editor with a preview, optional caption and a wallpaper option.">
+        </div>
+      </div>
+    </section>
+
+    <section class="wrap storage" aria-labelledby="privacy-title">
+      <svg aria-hidden="true"><use href="#lock"/></svg>
+      <h2 id="privacy-title">Your journal stays on your iPhone.</h2>
+      <p>Seep works without an account and has no cloud sync. Your device backup may include your journal, depending on your Apple settings.</p>
+      <a href="privacy/">Read the privacy policy</a>
+    </section>
+  </main>
+
+  <footer>
+    <div class="wrap">
+      <div class="footer-top">
+        <a class="brand" href="#top" aria-label="Seep, back to top"><img src="assets/icon.png" alt="" width="40" height="40">seep</a>
+        <nav aria-label="Footer">
+          <a href="#app">How it works</a>
+          <a href="privacy/">Privacy</a>
+          <a href="support/">Support</a>
+        </nav>
+      </div>
+      <div class="fineprint">
+        <span>© 2026 Shenzhen Midi Consulting Co., Ltd.</span>
+        <span>Seep: Dream Journal &nbsp;·&nbsp; iPhone &nbsp;·&nbsp; iOS 17+</span>
+      </div>
+    </div>
+  </footer>
+
+  <dialog id="player" aria-labelledby="player-title">
+    <div class="player-inner">
+      <button type="button" class="close" aria-label="Close postcard" autofocus>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+      </button>
+      <video playsinline controls muted preload="none" aria-describedby="caption"></video>
+      <div class="story">
+        <p class="sample">Sample postcard &nbsp;·&nbsp; 7 seconds</p>
+        <h2 id="player-title"></h2>
+        <p id="caption" aria-live="polite"></p>
+        <div class="directions" role="group" aria-label="Rowing direction">
+          <button type="button" aria-pressed="true" data-direction="farther">Farther</button>
+          <button type="button" aria-pressed="false" data-direction="closer">Closer</button>
+        </div>
+        <p class="problem" role="status" hidden>Couldn’t play this postcard. <a href="assets/postcards/farther.mp4">Open the video</a></p>
+      </div>
+    </div>
+  </dialog>
+</body>
+</html>
