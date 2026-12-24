@@ -99,8 +99,18 @@ def check(base):
                 with urlopen(Request(url, headers={'User-Agent': 'SeepReleaseCheck/1.0'}), timeout=15) as response:
                     if route == 'dreams/' and response.geturl() == 'https://read.seep.im/' and response.status == 200:
                         continue
-                    live = Page(response.read().decode('utf-8'))
-                    if response.status != 200 or live.text != page.text:
+                    published = response.read().decode('utf-8')
+                    live = Page(published)
+                    expected = page.text
+                    # Compare the edge's public placeholder only when every contact
+                    # is protected. The rendered mailto links need a browser check.
+                    if route in {'privacy/', 'support/'} and 'data-cfemail=' in published:
+                        count = expected.count('mily@qmm.ee')
+                        if published.count('data-cfemail=') != count or sum(
+                                link.startswith('/cdn-cgi/l/email-protection#') for link in live.links) != count:
+                            raise ValueError(f'{url} has unexpected contact markup')
+                        expected = ' '.join(expected).replace('mily@qmm.ee', '[email protected]').split()
+                    if response.status != 200 or live.text != expected:
                         raise ValueError(f'{url} has unexpected content. Check redirects and caching.')
         print(f'OK /{route}  {title}')
     for css in (PUBLIC / 'site.css', PUBLIC / 'dreams/nightly.css'):
