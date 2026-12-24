@@ -1,0 +1,73 @@
+/* Shared with the homepage so a missing edition leaves the journal intact. */
+.masthead, .masthead nav, .footer-top, .footer-top nav { flex-wrap: wrap; }
+.footer-top nav { justify-content: center; row-gap: 0; }
+.night-sky {
+  color: #fffbf6;
+  background:
+    radial-gradient(circle at 78% 14%, #ffd8aa13, transparent 20rem),
+    radial-gradient(ellipse at 82% 105%, #564671, transparent 70%),
+    linear-gradient(117deg, var(--night), #1f3158);
+}
+.night-sky :focus-visible { outline-color: var(--gold); }
+.night-sky a:hover { color: var(--gold); }
+#nightly-teaser .wrap { display: flex; align-items: center; justify-content: space-between; gap: 2rem; padding-block: clamp(2rem, 4.3vw, 4rem); }
+.night-label { font: 600 .83rem/1.55 "DM Sans", sans-serif; text-transform: uppercase; letter-spacing: .145em; color: var(--gold); }
+.night-label [aria-hidden] { margin-inline: .32em; }
+#nightly-line { max-width: 24em; margin: .6rem 0 .7rem; font: 400 clamp(1.85rem, 3vw, 2.75rem)/1.13 var(--serif); letter-spacing: -.015em; text-wrap: balance; }
+.night-caption { color: #d8def6; font-size: .95rem; }
+#nightly-open { flex: none; color: var(--night); background-color: var(--gold); }
+#nightly-open:hover { background-color: #fff2dd; }
+.reading { width: min(89%, 47rem); margin-inline: auto; }
+.reader-sky { padding-block: clamp(2.7rem, 5vw, 5rem); }
+.reading h1 { font: 400 clamp(3rem, 6vw, 5.1rem)/1.08 var(--serif); margin: .55rem 0 1rem; letter-spacing: -.035em; }
+.reading h2 { font-size: clamp(2rem, 4vw, 2.65rem); }
+#echo, #answer, #lines { font: 400 clamp(1.45rem, 2.6vw, 1.9rem)/1.38 var(--serif); }
+#lines, #echo { margin-top: 1.9rem; }
+#lines p + p { margin-top: .44rem; }
+#echo, #answer, #ending { color: var(--gold); font-style: italic; }
+#echo { padding-left: 1rem; border-left: 1px solid; }
+#ending { margin-top: 1.5rem; font-size: 1.6rem; }
+#answers, .night-links { display: flex; gap: .75rem; align-items: center; flex-wrap: wrap; margin-top: 1.6rem; }
+#answers button { min-height: 2.75rem; border: 1px solid #fffbf67a; border-radius: 2rem; padding: .6rem 1.25rem; }
+#answers button:hover { border-color: var(--gold); }
+#answers [aria-pressed=true] { color: var(--night); border-color: var(--gold); background: var(--gold); }
+#answers button:last-child { border: 0; font-size: .94rem; text-decoration: underline; text-underline-offset: .22em; }
+#answer:not(:empty) { margin-top: 1.3rem; }
+#choice-note { margin-top: 1rem; }
+.night-links { padding-top: 1.4rem; border-top: 1px solid #ffffff32; justify-content: space-between; }
+.night-archive, .night-privacy { padding-block: 3rem; color: var(--secondary); }
+.night-archive p + p { margin-top: .8rem; }
+.night-archive h2, .night-privacy h2 { margin-bottom: .7rem; color: var(--ink); }
+.night-privacy { border-top: 1px solid #28243e20; }
+#clear-choices { margin: .45rem 0; padding-block: .7rem; color: var(--violet); text-decoration: underline; text-underline-offset: .25em; }
+#editions { margin: 1.75rem 0 0; padding: 0; list-style: none; }
+#editions a { display: grid; grid-template-columns: 5.5rem 1fr auto; align-items: baseline; padding-block: .9rem; border-top: 1px solid #28243e20; text-decoration: none; color: var(--ink); }
+#editions a:hover, #editions [aria-current] { color: var(--violet); }
+#editions a:hover strong, #editions [aria-current] strong { text-decoration: underline; text-underline-offset: .23em; }
+#editions strong { font: 500 1.65rem/1.2 var(--serif); }
+#editions span, #editions time { font-size: .9rem; }
+#editions time { padding-left: 1rem; }
+.guide { padding-block: 3.5rem; }
+.guide h1, .guide h2 { text-wrap: balance; }
+.guide h2 { margin-top: 2.4rem; }
+.guide p, .guide ol, .guide li + li { color: var(--secondary); margin-top: .85rem; }
+.guide a, .guide code { overflow-wrap: anywhere; }
+.guide a { color: var(--violet); }
+.guide pre { white-space: pre-wrap; font: 400 .92rem/1.6 ui-monospace, monospace; color: #fffbf6; background: var(--night); padding: 1.25rem; border-radius: .8rem; }
+@media (max-width: 850px) {
+  .masthead nav { gap: 1.05rem; }
+  .masthead .about-link { display: none; }
+}
+@media (max-width: 700px) {
+  .masthead nav { gap: .9rem; }
+  .masthead nav a[href="#scenes"] { display: none; }
+  #nightly-teaser .wrap { flex-direction: column; align-items: start; gap: 1.3rem; }
+  #editions a { grid-template-columns: 1fr auto; row-gap: .25rem; }
+  #editions strong { grid-row: 2; grid-column: 1 / -1; }
+  .night-archive, .night-privacy { padding-block: 2.25rem; }
+}
+@media (max-width: 430px) {
+  .masthead nav a[href="support/"] { display: none; }
+  .masthead nav { gap: .68rem; }
+  .masthead nav a { font-size: .88rem; }
+}

@@ -5,6 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Seep: Dream Journal for iPhone</title>
   <meta name="description" content="A private dream journal for iPhone. Write down a dream, explore an illustrated scene by touch, and keep a moment as a wallpaper or a seven-second video postcard.">
+  <meta name="referrer" content="no-referrer">
   <meta name="theme-color" content="#fdfbf9">
   <link rel="canonical" href="https://seep.im/">
   <link rel="icon" href="assets/icon.png" type="image/png">
@@ -12,7 +13,24 @@
   <link rel="preload" href="assets/fonts/eb-garamond.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="assets/fonts/eb-garamond-italic.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="site.css">
+  <link rel="stylesheet" href="dreams/nightly.css">
   <script defer src="site.js"></script>
+  <script defer src="dreams/nightly.js"></script>
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "WebSite",
+    "@id": "https://seep.im/#site",
+    "url": "https://seep.im/",
+    "name": "Seep",
+    "inLanguage": "en",
+    "description": "A private dream journal for iPhone and a separate online collection of interactive AI fiction.",
+    "hasPart": [
+      {"@type":"CollectionPage","name":"Nightly dreams","url":"https://seep.im/dreams/"},
+      {"@type":"TechArticle","name":"Seep for agents","url":"https://seep.im/dreams/for-agents/"}
+    ]
+  }
+  </script>
 </head>
 <body id="top">
   <svg class="symbols" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
@@ -33,6 +51,7 @@
   <header class="wrap masthead">
     <a class="brand" href="#top" aria-label="Seep home"><img src="assets/icon.png" width="44" height="44" alt="">seep</a>
     <nav aria-label="Main">
+      <a href="dreams/">Nightly dreams</a>
       <a href="#scenes">Scenes</a>
       <a class="about-link" href="#app">How it works</a>
       <a href="privacy/">Privacy</a>
@@ -70,6 +89,17 @@
           </svg>
           <img src="assets/scenes/sea.webp" width="960" height="1707" fetchpriority="high" alt="A small rowboat faces the glowing window of a house on the sea under a crescent moon.">
         </div>
+      </div>
+    </section>
+
+    <section id="nightly-teaser" class="night-sky" hidden aria-labelledby="nightly-tag">
+      <div class="wrap">
+        <div>
+          <h2 class="night-label" id="nightly-tag">Nightly dreams <span aria-hidden="true">✦</span> <span id="nightly-number"></span></h2>
+          <p id="nightly-line"></p>
+          <p class="night-caption" id="nightly-credit"></p>
+        </div>
+        <a class="watch" id="nightly-open" href="dreams/">Read this dream <span aria-hidden="true">→</span></a>
       </div>
     </section>
 
@@ -151,6 +181,8 @@
       <div class="footer-top">
         <a class="brand" href="#top" aria-label="Seep, back to top"><img src="assets/icon.png" alt="" width="40" height="40">seep</a>
         <nav aria-label="Footer">
+          <a href="dreams/">Nightly dreams</a>
+          <a href="dreams/for-agents/">For agents</a>
           <a href="#app">How it works</a>
           <a href="privacy/">Privacy</a>
           <a href="support/">Support</a>

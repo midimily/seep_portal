@@ -3,13 +3,22 @@ from argparse import ArgumentParser
 from html.parser import HTMLParser
 from pathlib import Path
 import re
-from urllib.parse import urljoin
+import json
+import xml.etree.ElementTree as ET
+from urllib.parse import urljoin, urldefrag
 from urllib.request import urlopen
 
 from sync_pages import ROOT, SOURCE, import_page
 
 PUBLIC = ROOT / 'public'
-PAGES = {'': 'seep into mind', 'privacy/': 'Privacy Policy', 'support/': 'Seep Support'}
+PAGES = {
+    '': 'seep into mind', 'privacy/': 'Privacy Policy', 'support/': 'Seep Support',
+    'dreams/': 'The Night Train', 'dreams/for-agents/': 'Seep for agents',
+}
+READ_LINKS = {'https://read.seep.im/' + path for path in (
+    '', 'for-agents/', 'v1/latest.json', 'v1/archive.json',
+    'feed.xml', 'openapi.json', 'llms.txt',
+)}
 
 
 class Page(HTMLParser):
@@ -47,7 +56,10 @@ def check_links(path, links):
     for link in links:
         if link.startswith(('#', 'mailto:')):
             continue
-        resource = (path.parent / link).resolve()
+        if link in READ_LINKS and PUBLIC / 'dreams' in path.parents:
+            continue
+        target, _ = urldefrag(link)
+        resource = (path.parent / target).resolve()
         if resource.is_dir():
             resource /= 'index.html'
         if not resource.is_relative_to(PUBLIC) or not resource.is_file():
@@ -62,11 +74,18 @@ def check(base):
         check_links(path, page.links)
         if not html.startswith('<!doctype html>\n<html lang="en">') or title not in ' '.join(page.text):
             raise ValueError(f'Unexpected content in {path}')
-        if route:
+        if route in {'privacy/', 'support/'}:
             if html.count('<section>') != 6 or 'mailto:mily@qmm.ee' not in page.links:
                 raise ValueError(f'Check sections and support email in {path}')
             if SOURCE.is_dir() and import_page(SOURCE / route / 'index.html') != html:
                 raise ValueError(f'{path} differs from the App release pages')
+        else:
+            url = 'https://seep.im/' + route
+            metadata = re.findall(r'<script type="application/ld\+json"[^>]*>(.*?)</script>', html, re.S)
+            if len(metadata) != 1 or json.loads(metadata[0]).get('url') != url:
+                raise ValueError(f'Check structured data on {path}')
+            if f'<link rel="canonical" href="{url}">' not in html:
+                raise ValueError(f'Check canonical link on {path}')
         if base:
             for suffix in ('', 'index.html'):
                 url = urljoin(base.rstrip('/') + '/', route + suffix)
@@ -75,8 +94,17 @@ def check(base):
                     if response.status != 200 or live.text != page.text:
                         raise ValueError(f'{url} has unexpected content. Check redirects and caching.')
         print(f'OK /{route}  {title}')
-    css = PUBLIC / 'site.css'
-    check_links(css, re.findall(r'url\("([^"]+)"\)', css.read_text()))
+    for css in (PUBLIC / 'site.css', PUBLIC / 'dreams/nightly.css'):
+        check_links(css, re.findall(r'url\("([^"]+)"\)', css.read_text()))
+    sitemap = ET.parse(PUBLIC / 'sitemap.xml')
+    locations = {node.text for node in sitemap.iter('{http://www.sitemaps.org/schemas/sitemap/0.9}loc')}
+    if locations != {'https://seep.im/' + route for route in PAGES}:
+        raise ValueError('Sitemap does not match the public pages')
+    if 'Sitemap: https://seep.im/sitemap.xml' not in (PUBLIC / 'robots.txt').read_text():
+        raise ValueError('Missing sitemap in robots.txt')
+    discovery = (PUBLIC / 'llms.txt').read_text()
+    if any(url not in discovery for url in locations | (READ_LINKS - {'https://read.seep.im/llms.txt'})):
+        raise ValueError('Missing reader links in llms.txt')
     for clip in ('farther', 'closer', 'forest', 'city'):
         file = PUBLIC / 'assets/postcards' / (clip + '.mp4')
         with file.open('rb') as movie:

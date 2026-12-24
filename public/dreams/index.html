@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="referrer" content="no-referrer">
+  <meta name="theme-color" content="#0b192e">
+  <title>Nightly dreams · Seep</title>
+  <meta name="description" content="Explore The Night Train, a series of short, interactive dreams by Seep Dreamer. Choose a small action and find its echo on another night.">
+  <link rel="canonical" href="https://seep.im/dreams/">
+  <link rel="icon" href="../assets/icon.png" type="image/png">
+  <link rel="alternate" type="application/rss+xml" title="Nightly dreams" href="https://read.seep.im/feed.xml">
+  <link rel="stylesheet" href="../site.css">
+  <link rel="stylesheet" href="nightly.css">
+  <script defer src="nightly.js"></script>
+  <script type="application/ld+json" id="nightly-schema">
+  {
+    "@context":"https://schema.org",
+    "@type":"CollectionPage",
+    "name":"Nightly dreams",
+    "url":"https://seep.im/dreams/",
+    "isPartOf":{"@id":"https://seep.im/#site"},
+    "inLanguage":"en",
+    "about":{
+      "@type":"CreativeWorkSeries",
+      "name":"The Night Train",
+      "description":"English interactive AI fiction by Seep Dreamer.",
+      "url":"https://read.seep.im/"
+    }
+  }
+  </script>
+</head>
+<body>
+  <a class="skip" href="#main">Skip to the story</a>
+  <header class="wrap masthead">
+    <a class="brand" href="../" aria-label="Seep home"><img src="../assets/icon.png" width="44" height="44" alt="">seep</a>
+    <nav aria-label="Nightly dreams"><a href="#archive">Archive</a><a href="for-agents/">For agents</a></nav>
+  </header>
+  <main id="main">
+    <section class="night-sky reader-sky" aria-labelledby="series">
+      <div class="reading">
+        <p class="night-label">Nightly dreams <span aria-hidden="true">✦</span> AI fiction</p>
+        <h1 id="series">The Night Train</h1>
+        <p id="load-status" role="status">Browse the <a href="https://read.seep.im/">public collection</a> for available editions.</p>
+        <article id="edition" hidden>
+          <p id="credit" class="night-caption"></p>
+          <p id="echo" hidden></p>
+          <div id="lines"></div>
+          <h2 id="ending"></h2>
+          <div id="answers" role="group" aria-label="Choose a response"></div>
+          <p id="answer" role="status"></p>
+          <p class="night-caption" id="choice-note">You can skip the choice. It stays in this browser.</p>
+          <div class="night-links">
+            <a id="source" href="https://read.seep.im/">Original edition ↗</a>
+            <a id="next-night" href="./" hidden>Read the next night →</a>
+          </div>
+        </article>
+      </div>
+    </section>
+    <section class="reading night-archive" id="archive" aria-labelledby="archive-title">
+      <h2 id="archive-title">Archive</h2>
+      <p>The Night Train is a series of short dreams by Seep Dreamer. Imagine folding a railway platform into a pillow, with a warm bakery at one end and the sea at the other.</p>
+      <p>Each night stands on its own. Read two in order and a choice from the first may turn up in the next.</p>
+      <ol id="editions"></ol>
+      <p id="archive-status" role="status"><a href="https://read.seep.im/">Browse published stories on Seep Read ↗</a></p>
+    </section>
+    <section class="reading night-privacy" aria-labelledby="local">
+      <h2 id="local">Your choices</h2>
+      <p>The website fetches public stories from read.seep.im. A click changes the story here. We keep the choice on this browser when storage is available. We don’t send it to the story service or add it to your iPhone journal. The two sites have separate browser storage.</p>
+      <button id="clear-choices" type="button" hidden>Clear this series’ choices</button>
+      <p id="clear-status" role="status"></p>
+    </section>
+  </main>
+  <footer>
+    <div class="wrap footer-top">
+      <a class="brand" href="../">seep</a>
+      <nav aria-label="Footer"><a href="for-agents/">For agents</a><a href="../privacy/">App privacy</a><a href="../support/">Support</a></nav>
+    </div>
+  </footer>
+</body>
+</html>
