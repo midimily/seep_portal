@@ -1,0 +1,5 @@
+{
+  "version": 1,
+  "include": ["/dreams", "/dreams/", "/dreams/index.html"],
+  "exclude": []
+}

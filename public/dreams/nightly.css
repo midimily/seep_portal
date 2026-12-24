@@ -1,4 +1,3 @@
-/* Shared with the homepage so a missing edition leaves the journal intact. */
 .masthead, .masthead nav, .footer-top, .footer-top nav { flex-wrap: wrap; }
 .footer-top nav { justify-content: center; row-gap: 0; }
 .night-sky {
@@ -21,32 +20,6 @@
 .reader-sky { padding-block: clamp(2.7rem, 5vw, 5rem); }
 .reading h1 { font: 400 clamp(3rem, 6vw, 5.1rem)/1.08 var(--serif); margin: .55rem 0 1rem; letter-spacing: -.035em; }
 .reading h2 { font-size: clamp(2rem, 4vw, 2.65rem); }
-#echo, #answer, #lines { font: 400 clamp(1.45rem, 2.6vw, 1.9rem)/1.38 var(--serif); }
-#lines, #echo { margin-top: 1.9rem; }
-#lines p + p { margin-top: .44rem; }
-#echo, #answer, #ending { color: var(--gold); font-style: italic; }
-#echo { padding-left: 1rem; border-left: 1px solid; }
-#ending { margin-top: 1.5rem; font-size: 1.6rem; }
-#answers, .night-links { display: flex; gap: .75rem; align-items: center; flex-wrap: wrap; margin-top: 1.6rem; }
-#answers button { min-height: 2.75rem; border: 1px solid #fffbf67a; border-radius: 2rem; padding: .6rem 1.25rem; }
-#answers button:hover { border-color: var(--gold); }
-#answers [aria-pressed=true] { color: var(--night); border-color: var(--gold); background: var(--gold); }
-#answers button:last-child { border: 0; font-size: .94rem; text-decoration: underline; text-underline-offset: .22em; }
-#answer:not(:empty) { margin-top: 1.3rem; }
-#choice-note { margin-top: 1rem; }
-.night-links { padding-top: 1.4rem; border-top: 1px solid #ffffff32; justify-content: space-between; }
-.night-archive, .night-privacy { padding-block: 3rem; color: var(--secondary); }
-.night-archive p + p { margin-top: .8rem; }
-.night-archive h2, .night-privacy h2 { margin-bottom: .7rem; color: var(--ink); }
-.night-privacy { border-top: 1px solid #28243e20; }
-#clear-choices { margin: .45rem 0; padding-block: .7rem; color: var(--violet); text-decoration: underline; text-underline-offset: .25em; }
-:is(#editions,#worlds) { margin: 1.75rem 0 0; padding: 0; list-style: none; }
-:is(#editions,#worlds) a { display: grid; grid-template-columns: 5.5rem 1fr auto; align-items: baseline; padding-block: .9rem; border-top: 1px solid #28243e20; text-decoration: none; color: var(--ink); }
-:is(#editions,#worlds) a:hover, :is(#editions,#worlds) [aria-current] { color: var(--violet); }
-:is(#editions,#worlds) a:hover strong, :is(#editions,#worlds) [aria-current] strong { text-decoration: underline; text-underline-offset: .23em; }
-:is(#editions,#worlds) strong { font: 500 1.65rem/1.2 var(--serif); }
-:is(#editions,#worlds) span, :is(#editions,#worlds) time { font-size: .9rem; }
-:is(#editions,#worlds) time { padding-left: 1rem; }
 .guide { padding-block: 3.5rem; }
 .guide h1, .guide h2 { text-wrap: balance; }
 .guide h2 { margin-top: 2.4rem; }
@@ -62,39 +35,15 @@
   .masthead nav { gap: .9rem; }
   .masthead nav a[href="#scenes"] { display: none; }
   #nightly-teaser .wrap { flex-direction: column; align-items: start; gap: 1.3rem; }
-  :is(#editions,#worlds) a { grid-template-columns: 1fr auto; row-gap: .25rem; }
-  :is(#editions,#worlds) strong { grid-row: 2; grid-column: 1 / -1; }
-  .night-archive, .night-privacy { padding-block: 2.25rem; }
 }
 @media (max-width: 430px) {
   .masthead nav a[href="support/"] { display: none; }
   .masthead nav { gap: .68rem; }
   .masthead nav a { font-size: .88rem; }
 }
-
-#nightly-teaser .wrap[hidden],[hidden]{display:none!important}
-#nightly-teaser .wrap:first-child{display:grid;grid-template-columns:1fr auto;gap:1rem 3rem}
-#nightly-teaser .wrap:first-child:has(img:not([hidden])){grid-template-columns:minmax(0,1fr) 37%}
-#nightly-art{grid-column:2;grid-row:1/3;width:100%;height:auto;border-radius:16px}
-.preview-actions,.shelf-top{display:flex;align-items:center;flex-wrap:wrap;gap:1rem 1.5rem}
-.preview-actions{grid-column:1}
-.library-link,.same{color:var(--gold);display:inline-flex;align-items:center;min-height:44px;text-underline-offset:.3em;text-decoration:underline}
-#nightly-teaser #more-dreams{padding-block:0 2.4rem;gap:1.4rem;align-items:stretch;flex-wrap:wrap}
-#more-dreams a{flex:1 1 12rem;border-top:1px solid #fff4;padding:.95rem 0 0;text-decoration:none;font:1.48rem/1.15 var(--serif)}
-#more-dreams span{display:block;font:600 .73rem/1.6 "DM Sans",sans-serif;letter-spacing:.14em;text-transform:uppercase;color:var(--gold);margin-bottom:.3rem}
-#story-art{display:block;width:100%;height:auto;max-height:18rem;object-fit:cover;border-radius:.85rem;margin-top:1.2rem}
-#story-art[hidden],#nightly-art[hidden]{display:none}
-.shelf-top{justify-content:space-between;margin-bottom:1rem}
-.shelf-top h2{margin:0}.shelf-top .library-link{color:var(--violet)}
-.night-archive h3{font:400 1.9rem/1.22 var(--serif);color:var(--ink);margin:1.6rem 0 .6rem}
-#worlds span{text-transform:capitalize}
-.switch-note{margin-top:.75rem}
-.same{margin:-.4rem 0 .4rem}
-@media(max-width:700px){
-  #nightly-teaser .wrap:first-child,#nightly-teaser .wrap:first-child:has(img:not([hidden])){display:flex;align-items:stretch;gap:1rem}
-  #nightly-art{order:-1;max-height:200px;object-fit:cover}
-  #nightly-teaser #more-dreams a{flex:auto}
-  .masthead nav{flex-wrap:wrap;row-gap:.25rem}
-  .masthead nav a{display:flex;align-items:center;min-height:44px}
-  .reader-sky{padding-top:2rem}
+#continue { margin-top: 1.4rem; color: var(--night); background: var(--gold); }
+@media (max-width: 700px) {
+  .masthead nav { flex-wrap: wrap; row-gap: .25rem; }
+  .masthead nav a { display: flex; align-items: center; min-height: 44px; }
+  .reader-sky { padding-top: 2rem; }
 }

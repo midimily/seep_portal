@@ -6,14 +6,14 @@ import re
 import json
 import xml.etree.ElementTree as ET
 from urllib.parse import urljoin, urldefrag
-from urllib.request import urlopen
+from urllib.request import Request, urlopen
 
 from sync_pages import ROOT, SOURCE, import_page
 
 PUBLIC = ROOT / 'public'
 PAGES = {
     '': 'seep into mind', 'privacy/': 'Privacy Policy', 'support/': 'Seep Support',
-    'dreams/': 'The Night Train', 'dreams/for-agents/': 'Seep for agents',
+    'dreams/': 'Stories have moved to Seep Read', 'dreams/for-agents/': 'Seep for agents',
 }
 READ_LINKS = {'https://read.seep.im/' + path for path in (
     '', 'for-agents/', 'v1/latest.json', 'v1/library.json', 'v1/archive.json',
@@ -81,7 +81,12 @@ def check(base):
                 raise ValueError(f'Check sections and support email in {path}')
             if SOURCE.is_dir() and import_page(SOURCE / route / 'index.html') != html:
                 raise ValueError(f'{path} differs from the App release pages')
+        elif route == 'dreams/':
+            if 'noindex,follow' not in html or 'nightly.js' not in page.links:
+                raise ValueError('Missing legacy handoff')
         else:
+            if not route and ('dreams/nightly.js' in page.links or 'https://read.seep.im/' not in page.links):
+                raise ValueError('The homepage should link directly to Seep Read')
             url = 'https://seep.im/' + route
             metadata = re.findall(r'<script type="application/ld\+json"[^>]*>(.*?)</script>', html, re.S)
             if len(metadata) != 1 or json.loads(metadata[0]).get('url') != url:
@@ -91,7 +96,9 @@ def check(base):
         if base:
             for suffix in ('', 'index.html'):
                 url = urljoin(base.rstrip('/') + '/', route + suffix)
-                with urlopen(url, timeout=12) as response:
+                with urlopen(Request(url, headers={'User-Agent': 'SeepReleaseCheck/1.0'}), timeout=15) as response:
+                    if route == 'dreams/' and response.geturl() == 'https://read.seep.im/' and response.status == 200:
+                        continue
                     live = Page(response.read().decode('utf-8'))
                     if response.status != 200 or live.text != page.text:
                         raise ValueError(f'{url} has unexpected content. Check redirects and caching.')
@@ -100,7 +107,7 @@ def check(base):
         check_links(css, re.findall(r'url\("([^"]+)"\)', css.read_text()))
     sitemap = ET.parse(PUBLIC / 'sitemap.xml')
     locations = {node.text for node in sitemap.iter('{http://www.sitemaps.org/schemas/sitemap/0.9}loc')}
-    if locations != {'https://seep.im/' + route for route in PAGES}:
+    if locations != {'https://seep.im/' + route for route in PAGES if route != 'dreams/'}:
         raise ValueError('Sitemap does not match the public pages')
     if 'Sitemap: https://seep.im/sitemap.xml' not in (PUBLIC / 'robots.txt').read_text():
         raise ValueError('Missing sitemap in robots.txt')

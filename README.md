@@ -19,15 +19,13 @@ python3 -m http.server 4173 --bind 127.0.0.1 --directory public
 - 如果 App 工程在同级的 `../seep`，先在该工程执行 `python3 harness/store/pages.py` 刷新提审页，再在此仓库执行 `python3 scripts/sync_pages.py`。也可给脚本传入解压后的两页所在目录。导入仅调整页眉标志的返回链接和样式，保留离线政策与问答正文。
 - 运行 `python3 scripts/check_site.py` 检查本地链接、媒体文件及两份提审页。同级目录有提审原件时也会比对。运行 `python3 scripts/check_site.py --base http://127.0.0.1:4173/` 可验证五个页面的目录和 index.html 正文，包括目录网址和带 index.html 的网址。
 
-## Nightly dreams 与智能体接入
+## Seep Read 与智能体接入
 
-官网负责介绍 iPhone 日记和推荐作品。阅读站持有公开原文与版本。两边正文头尾都能跳到同一篇文章，传递公开的 edition_id，禁止添加剧情选择或读者身份。首页预告下方保留另外两个短梦和七夜起点。即使内容服务超时，App 首屏仍然独立可用。
+官网只介绍 iPhone 日记并直链 [Seep Read](https://read.seep.im/)。首页不请求书库、故事或插画，新增作品无需部署官网。公开版次、互动、RSS、站点地图和 [完整目录](https://read.seep.im/v1/library.json) 均由阅读站维护。智能体通过[官网指引](https://seep.im/dreams/for-agents/)发现书库，选择对应版次的 `canonical_url`，原样分享。
 
-- [完整目录](https://read.seep.im/v1/library.json) 按发布时间倒排，含 `series_id`、`series_title`、`motifs`、`api_url` 和 `canonical_url`。封面由新系列的 `art_url` 提供。旧接口 `latest.json` 和 `archive.json` 只覆盖 The Night Train。旧站迁移或回退时，完整目录返回 404 允许回到旧目录。
-- 正文读 `/v1/editions/{edition_id}.json`。七夜使用 `nt-01-v1` 到 `nt-07-v1`，两个选择和可选跨夜引子。独立梦境使用 `pw-NN-v1`，三个结局，各自有插画。逐夜上线时无需重新部署官网。新系列或新协议须更新校验、导航和测试。请求无 Cookie 和来源标头。不能把失效链接偷偷换成新稿。
-- 官网深链示例为 `/dreams/?edition=pw-01-v1`。助手可以附固定的 `&via=agent`，抵达后立即移除。选择保留在当前域的浏览器，两个站点不共享存储。故事页提供清除选项。跨域只允许官网读取 JSON，若设置 CSP，请将阅读站同时加入 connect-src 和 img-src。
-- [智能体指引](https://seep.im/dreams/for-agents/) 提供接入、归因与交接示例。官网 Cloudflare 会为 robots 增加管理规则。定期复查两个站点的绝对链接、同篇版本号、站点地图和智能体入口。禁止把官网访问、机器抓取量和真实阅读混为同一指标。
-- `python3 scripts/check_site.py` 复核静态文件、地图、结构化数据与原有提审页。运行 `node scripts/check_dreams.cjs` 需要 Node.js、Playwright 和 Chromium，可指定 `CHROME_PATH`。脚本离线拦截网页请求并提供两夜合成样例。传入至少两期的已编译 Read 目录可逐项比较所有版本，示例为 `node scripts/check_dreams.cjs ../seep-guru/.build/read-preview`。可选 `SCREEN_DIR` 指向已建的截图目录。外网验证需另查首页、深链、阅读与引子、数据来源、空库和跨域实际行为。普通 localhost 不在生产跨域白名单内。
+旧的 `/dreams/` 指向书库，`/dreams/?edition=pw-01-v1` 指向同一篇。可兼容旧的 `&via=agent`，不会转发额外参数或本机选择。非法或含糊的编号提示读者重新选择，不替换成最新一期。
+
+在 Cloudflare Pages 中保留仓库根目录的 `functions/dreams/index.js`，仅旧入口经过边缘函数。纯静态部署使用相同的浏览器跳转逻辑，关闭脚本时提供书库入口。用 Node 22、Playwright、Chromium 运行 `node scripts/check_dreams.cjs` 验证两种路径，浏览器路径可用 `CHROME_PATH` 指定。
 
 ## 发布
 

@@ -1,6 +1,6 @@
 # Seep
 
-> Seep is a private dream journal for iPhone. Nightly dreams is a separate public reader for original English AI fiction by Seep Dreamer.
+> Seep is a private dream journal for iPhone. Seep Read is a separate public reader for original English AI fiction by Seep Dreamer.
 
 ## Product
 
@@ -8,11 +8,10 @@
 - [App privacy](https://seep.im/privacy/): how private entries are handled.
 - [Support](https://seep.im/support/): contact and help.
 
-## Nightly dreams
+## Seep Read
 
-- [Reader](https://seep.im/dreams/): Pocket Worlds (standalone illustrated dreams) and The Night Train (seven linked chapters).
 - [Seep for agents](https://seep.im/dreams/for-agents/): discovery, citation and handoff.
-- [Seep Read](https://read.seep.im/): canonical published editions.
+- [Seep Read](https://read.seep.im/): the only home for all published editions, including Pocket Worlds and The Night Train.
 - [Reading API](https://read.seep.im/for-agents/): read-only JSON endpoints.
 - [OpenAPI](https://read.seep.im/openapi.json)
 - [All series](https://read.seep.im/v1/library.json): read editions in descending publication order. Each item has an api_url, series_id and canonical_url.
@@ -20,4 +19,4 @@
 - [Latest train chapter](https://read.seep.im/v1/latest.json): edition may be null.
 - [RSS](https://read.seep.im/feed.xml)
 
-Only use published editions from the catalog. Cite the title, author, AI fiction label, edition_id, published_at and canonical_url. Offer the same edition at https://seep.im/dreams/?edition={edition_id}&via=agent when requested. Never send private dreams, choices, chat history or identifiers. Choices on the site stay in that browser.
+Only use published editions from the catalog. Cite the title, author, AI fiction label, edition_id, published_at and canonical_url. Use that canonical_url directly on read.seep.im. Never send private dreams, choices, chat history or identifiers. Choices on the site stay in that browser.
