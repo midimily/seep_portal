@@ -40,13 +40,13 @@
 .night-archive h2, .night-privacy h2 { margin-bottom: .7rem; color: var(--ink); }
 .night-privacy { border-top: 1px solid #28243e20; }
 #clear-choices { margin: .45rem 0; padding-block: .7rem; color: var(--violet); text-decoration: underline; text-underline-offset: .25em; }
-#editions { margin: 1.75rem 0 0; padding: 0; list-style: none; }
-#editions a { display: grid; grid-template-columns: 5.5rem 1fr auto; align-items: baseline; padding-block: .9rem; border-top: 1px solid #28243e20; text-decoration: none; color: var(--ink); }
-#editions a:hover, #editions [aria-current] { color: var(--violet); }
-#editions a:hover strong, #editions [aria-current] strong { text-decoration: underline; text-underline-offset: .23em; }
-#editions strong { font: 500 1.65rem/1.2 var(--serif); }
-#editions span, #editions time { font-size: .9rem; }
-#editions time { padding-left: 1rem; }
+:is(#editions,#worlds) { margin: 1.75rem 0 0; padding: 0; list-style: none; }
+:is(#editions,#worlds) a { display: grid; grid-template-columns: 5.5rem 1fr auto; align-items: baseline; padding-block: .9rem; border-top: 1px solid #28243e20; text-decoration: none; color: var(--ink); }
+:is(#editions,#worlds) a:hover, :is(#editions,#worlds) [aria-current] { color: var(--violet); }
+:is(#editions,#worlds) a:hover strong, :is(#editions,#worlds) [aria-current] strong { text-decoration: underline; text-underline-offset: .23em; }
+:is(#editions,#worlds) strong { font: 500 1.65rem/1.2 var(--serif); }
+:is(#editions,#worlds) span, :is(#editions,#worlds) time { font-size: .9rem; }
+:is(#editions,#worlds) time { padding-left: 1rem; }
 .guide { padding-block: 3.5rem; }
 .guide h1, .guide h2 { text-wrap: balance; }
 .guide h2 { margin-top: 2.4rem; }
@@ -62,12 +62,39 @@
   .masthead nav { gap: .9rem; }
   .masthead nav a[href="#scenes"] { display: none; }
   #nightly-teaser .wrap { flex-direction: column; align-items: start; gap: 1.3rem; }
-  #editions a { grid-template-columns: 1fr auto; row-gap: .25rem; }
-  #editions strong { grid-row: 2; grid-column: 1 / -1; }
+  :is(#editions,#worlds) a { grid-template-columns: 1fr auto; row-gap: .25rem; }
+  :is(#editions,#worlds) strong { grid-row: 2; grid-column: 1 / -1; }
   .night-archive, .night-privacy { padding-block: 2.25rem; }
 }
 @media (max-width: 430px) {
   .masthead nav a[href="support/"] { display: none; }
   .masthead nav { gap: .68rem; }
   .masthead nav a { font-size: .88rem; }
+}
+
+#nightly-teaser .wrap[hidden],[hidden]{display:none!important}
+#nightly-teaser .wrap:first-child{display:grid;grid-template-columns:1fr auto;gap:1rem 3rem}
+#nightly-teaser .wrap:first-child:has(img:not([hidden])){grid-template-columns:minmax(0,1fr) 37%}
+#nightly-art{grid-column:2;grid-row:1/3;width:100%;height:auto;border-radius:16px}
+.preview-actions,.shelf-top{display:flex;align-items:center;flex-wrap:wrap;gap:1rem 1.5rem}
+.preview-actions{grid-column:1}
+.library-link,.same{color:var(--gold);display:inline-flex;align-items:center;min-height:44px;text-underline-offset:.3em;text-decoration:underline}
+#nightly-teaser #more-dreams{padding-block:0 2.4rem;gap:1.4rem;align-items:stretch;flex-wrap:wrap}
+#more-dreams a{flex:1 1 12rem;border-top:1px solid #fff4;padding:.95rem 0 0;text-decoration:none;font:1.48rem/1.15 var(--serif)}
+#more-dreams span{display:block;font:600 .73rem/1.6 "DM Sans",sans-serif;letter-spacing:.14em;text-transform:uppercase;color:var(--gold);margin-bottom:.3rem}
+#story-art{display:block;width:100%;height:auto;max-height:18rem;object-fit:cover;border-radius:.85rem;margin-top:1.2rem}
+#story-art[hidden],#nightly-art[hidden]{display:none}
+.shelf-top{justify-content:space-between;margin-bottom:1rem}
+.shelf-top h2{margin:0}.shelf-top .library-link{color:var(--violet)}
+.night-archive h3{font:400 1.9rem/1.22 var(--serif);color:var(--ink);margin:1.6rem 0 .6rem}
+#worlds span{text-transform:capitalize}
+.switch-note{margin-top:.75rem}
+.same{margin:-.4rem 0 .4rem}
+@media(max-width:700px){
+  #nightly-teaser .wrap:first-child,#nightly-teaser .wrap:first-child:has(img:not([hidden])){display:flex;align-items:stretch;gap:1rem}
+  #nightly-art{order:-1;max-height:200px;object-fit:cover}
+  #nightly-teaser #more-dreams a{flex:auto}
+  .masthead nav{flex-wrap:wrap;row-gap:.25rem}
+  .masthead nav a{display:flex;align-items:center;min-height:44px}
+  .reader-sky{padding-top:2rem}
 }

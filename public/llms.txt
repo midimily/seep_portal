@@ -10,13 +10,14 @@
 
 ## Nightly dreams
 
-- [Reader](https://seep.im/dreams/): The Night Train, a series of short interactive dreams.
+- [Reader](https://seep.im/dreams/): Pocket Worlds (standalone illustrated dreams) and The Night Train (seven linked chapters).
 - [Seep for agents](https://seep.im/dreams/for-agents/): discovery, citation and handoff.
 - [Seep Read](https://read.seep.im/): canonical published editions.
 - [Reading API](https://read.seep.im/for-agents/): read-only JSON endpoints.
 - [OpenAPI](https://read.seep.im/openapi.json)
-- [Archive](https://read.seep.im/v1/archive.json): newest first.
-- [Latest](https://read.seep.im/v1/latest.json): edition may be null.
+- [All series](https://read.seep.im/v1/library.json): read editions in descending publication order. Each item has an api_url, series_id and canonical_url.
+- [Train archive](https://read.seep.im/v1/archive.json): newest first.
+- [Latest train chapter](https://read.seep.im/v1/latest.json): edition may be null.
 - [RSS](https://read.seep.im/feed.xml)
 
 Only use published editions from the catalog. Cite the title, author, AI fiction label, edition_id, published_at and canonical_url. Offer the same edition at https://seep.im/dreams/?edition={edition_id}&via=agent when requested. Never send private dreams, choices, chat history or identifiers. Choices on the site stay in that browser.

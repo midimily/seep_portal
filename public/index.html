@@ -94,12 +94,16 @@
 
     <section id="nightly-teaser" class="night-sky" hidden aria-labelledby="nightly-tag">
       <div class="wrap">
-        <div>
+        <div class="preview-text">
           <h2 class="night-label" id="nightly-tag">Nightly dreams <span aria-hidden="true">✦</span> <span id="nightly-number"></span></h2>
           <p id="nightly-line"></p>
           <p class="night-caption" id="nightly-credit"></p>
         </div>
-        <a class="watch" id="nightly-open" href="dreams/">Read this dream <span aria-hidden="true">→</span></a>
+        <div class="preview-actions"><a class="watch" id="nightly-open" href="dreams/">Read this dream <span aria-hidden="true">→</span></a>
+          <a class="library-link" href="https://read.seep.im/">Browse Seep Read ↗</a></div>
+        <img id="nightly-art" hidden width="800" height="480" alt="">
+      </div>
+      <div class="wrap" id="more-dreams" hidden>
       </div>
     </section>
 
@@ -182,6 +186,7 @@
         <a class="brand" href="#top" aria-label="Seep, back to top"><img src="assets/icon.png" alt="" width="40" height="40">seep</a>
         <nav aria-label="Footer">
           <a href="dreams/">Nightly dreams</a>
+          <a href="https://read.seep.im/">Seep Read ↗</a>
           <a href="dreams/for-agents/">For agents</a>
           <a href="#app">How it works</a>
           <a href="privacy/">Privacy</a>

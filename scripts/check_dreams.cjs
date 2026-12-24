@@ -27,9 +27,11 @@ if (process.argv[2]) {
   for (const name of ['latest', 'archive']) {
     fixtures[name] = JSON.parse(fs.readFileSync(path.join(process.argv[2], 'v1', name + '.json')));
   }
-  for (const info of fixtures.archive.editions) {
+  const combined = path.join(process.argv[2], 'v1/library.json');
+  if (fs.existsSync(combined)) fixtures.library = JSON.parse(fs.readFileSync(combined));
+  for (const info of (fixtures.library || fixtures.archive).editions) {
     const name = 'editions/' + info.edition_id;
-    assert.match(name, /^editions\/nt-0[1-7]-v1$/);
+    assert.match(name, /^editions\/(?:nt-0[1-7]|pw-[0-9]{2})-v1$/);
     fixtures[name] = JSON.parse(fs.readFileSync(path.join(process.argv[2], 'v1', name + '.json')));
   }
 } else {
@@ -57,11 +59,14 @@ async function check(browser, width) {
     }
     if (url.origin === read) {
       if (request.headers().referer || request.headers().cookie || url.search) problems.push('unexpected API data');
+      if (/^\/art\/pw-[0-9]{2}-v1\.svg$/.test(url.pathname)) {
+        return route.fulfill({path:path.join(process.argv[2], url.pathname)});
+      }
       const key = url.pathname.slice(4, -5);
       apiRequests.push(key);
       const headers = { 'Access-Control-Allow-Origin': portal };
       if (mode === 'offline') return route.abort();
-      if (mode === 'empty') return route.fulfill({headers, json: {...index, edition:null, editions:[]}});
+      if (mode === 'empty') return route.fulfill({headers, json: {...index, schema:key === 'library' ? 'seep-library/1' : index.schema, edition:null, editions:[]}});
       if (mode === 'wrong' && key.startsWith('editions/')) return route.fulfill({headers, json:second});
       if (fixtures[key]) return route.fulfill({headers, json:fixtures[key]});
       return route.fulfill({headers, status:404, body:''});
@@ -76,9 +81,27 @@ async function check(browser, width) {
   };
   await page.goto(portal + '/');
   await page.waitForSelector('#nightly-teaser');
-  assert.equal(await page.textContent('#nightly-line'), '“' + fixtures.latest.edition.summary + '”');
-  assert.equal(new URL(await page.locator('#nightly-open').evaluate(el => el.href)).searchParams.get('edition'), fixtures.latest.edition.edition_id);
+  const featured = fixtures.library?.editions[0] || fixtures.latest.edition;
+  assert.equal(await page.textContent('#nightly-line'), '“' + featured.summary + '”');
+  assert.equal(new URL(await page.locator('#nightly-open').evaluate(el => el.href)).searchParams.get('edition'), featured.edition_id);
   await snap('home');
+  assert.equal(await page.getAttribute('#nightly-teaser .library-link','href'), read + '/');
+  for (const row of fixtures.library?.editions || []) {
+    if (row.series_id !== 'pocket-worlds') continue;
+    const item = fixtures['editions/' + row.edition_id];
+    await page.goto(portal + '/dreams/?edition=' + row.edition_id);
+    await page.waitForSelector('#story-art');
+    assert.equal(await page.getAttribute('#same-story','href'),item.canonical_url);
+    assert.equal(await page.getAttribute('#source','href'),item.canonical_url);
+    assert.equal(await page.textContent('#series'),'Pocket Worlds');
+    for (const ch of item.choices) {
+      await page.click('#answers [data-id="' + ch.id + '"]');
+      assert.equal(await page.textContent('#answer'),ch.feedback);
+    }
+    await page.click('#clear-choices');
+    if (row === featured) await snap('world');
+    await fit();
+  }
   await page.goto(portal + '/dreams/for-agents/');
   await snap('guide');
   const reader = portal + '/dreams/?edition=';

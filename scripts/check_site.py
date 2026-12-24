@@ -16,7 +16,7 @@ PAGES = {
     'dreams/': 'The Night Train', 'dreams/for-agents/': 'Seep for agents',
 }
 READ_LINKS = {'https://read.seep.im/' + path for path in (
-    '', 'for-agents/', 'v1/latest.json', 'v1/archive.json',
+    '', 'for-agents/', 'v1/latest.json', 'v1/library.json', 'v1/archive.json',
     'feed.xml', 'openapi.json', 'llms.txt',
 )}
 
@@ -55,6 +55,8 @@ class Page(HTMLParser):
 def check_links(path, links):
     for link in links:
         if link.startswith(('#', 'mailto:')):
+            continue
+        if link == 'https://read.seep.im/' and path == PUBLIC / 'index.html':
             continue
         if link in READ_LINKS and PUBLIC / 'dreams' in path.parents:
             continue

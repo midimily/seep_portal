@@ -21,12 +21,12 @@ python3 -m http.server 4173 --bind 127.0.0.1 --directory public
 
 ## Nightly dreams 与智能体接入
 
-官网首页、`/dreams/` 和静态开发页 `/dreams/for-agents/` 共用现有字体和配色。首页的连载预告只请求 `https://read.seep.im/v1/latest.json`。空库、超时、未启用或接口不兼容时不显示预告，保留导航、正文介绍和开发者入口。官网不托管试读稿或未发布内容。
+官网负责介绍 iPhone 日记和推荐作品。阅读站持有公开原文与版本。两边正文头尾都能跳到同一篇文章，传递公开的 edition_id，禁止添加剧情选择或读者身份。首页预告下方保留另外两个短梦和七夜起点。即使内容服务超时，App 首屏仍然独立可用。
 
-- 阅读页按 `/v1/archive.json` 展示公开目录，按 `/v1/editions/{edition_id}.json` 读取正文、即时反馈和获准的前夜引子。直接访问总入口时先查最新摘要。每次只用服务端给出的版本，不能把过期链接偷偷指向另一篇。当前仅接受 `night-train` 英文系列的 `nt-01-v1` 到 `nt-07-v1`。新系列或新协议需要同步更新校验、文案与用例。
-- 标准阅读路径是 `/dreams/?edition=nt-01-v1`。助手交接可以附加固定的 `&via=agent`，HTTPS 页面载入后去掉标记。无统计、无写入、无登录。不要让 CDN 丢失目录页的查询参数。引用时使用接口给出的 `canonical_url` 和 UTC 日期，阅读服务提供可直接抓取的每篇 HTML。
-- 跨域请求不带凭据和引荐地址。阅读服务需允许来自 `https://seep.im` 的 GET，官网若配置 CSP，需在 `connect-src` 放行 `https://read.seep.im`。仅在官网本地存储保存 `seep.web.night-train.en.` 开头的选择。点击动作不发出请求。两站不共享存储，不上传私人日记。无存储时只给本次回应。
-- 静态智能体说明提供 Node.js 和 curl 样例、引用、读者交接与失败行为。发布时一起上传 `llms.txt`、`robots.txt`、`sitemap.xml` 和 `dreams/`。核对托管层实际返回的 robots 规则与根站地图，不要让首页兜底覆盖这些文件。开发说明不得声称已提供读者 MCP、公开投稿或用户数据接口。
+- [完整目录](https://read.seep.im/v1/library.json) 按发布时间倒排，含 `series_id`、`series_title`、`motifs`、`api_url` 和 `canonical_url`。封面由新系列的 `art_url` 提供。旧接口 `latest.json` 和 `archive.json` 只覆盖 The Night Train。旧站迁移或回退时，完整目录返回 404 允许回到旧目录。
+- 正文读 `/v1/editions/{edition_id}.json`。七夜使用 `nt-01-v1` 到 `nt-07-v1`，两个选择和可选跨夜引子。独立梦境使用 `pw-NN-v1`，三个结局，各自有插画。逐夜上线时无需重新部署官网。新系列或新协议须更新校验、导航和测试。请求无 Cookie 和来源标头。不能把失效链接偷偷换成新稿。
+- 官网深链示例为 `/dreams/?edition=pw-01-v1`。助手可以附固定的 `&via=agent`，抵达后立即移除。选择保留在当前域的浏览器，两个站点不共享存储。故事页提供清除选项。跨域只允许官网读取 JSON，若设置 CSP，请将阅读站同时加入 connect-src 和 img-src。
+- [智能体指引](https://seep.im/dreams/for-agents/) 提供接入、归因与交接示例。官网 Cloudflare 会为 robots 增加管理规则。定期复查两个站点的绝对链接、同篇版本号、站点地图和智能体入口。禁止把官网访问、机器抓取量和真实阅读混为同一指标。
 - `python3 scripts/check_site.py` 复核静态文件、地图、结构化数据与原有提审页。运行 `node scripts/check_dreams.cjs` 需要 Node.js、Playwright 和 Chromium，可指定 `CHROME_PATH`。脚本离线拦截网页请求并提供两夜合成样例。传入至少两期的已编译 Read 目录可逐项比较所有版本，示例为 `node scripts/check_dreams.cjs ../seep-guru/.build/read-preview`。可选 `SCREEN_DIR` 指向已建的截图目录。外网验证需另查首页、深链、阅读与引子、数据来源、空库和跨域实际行为。普通 localhost 不在生产跨域白名单内。
 
 ## 发布
