@@ -5,7 +5,7 @@ export function destination(params) {
   const via = params.getAll('via');
   if ([...params.keys()].some(key => key !== 'edition' && key !== 'via')) return null;
   if (!ids.length && !via.length) return origin;
-  if (ids.length !== 1 || !/^(?:nt-0[1-7]|pw-(?:0[1-9]|[1-9][0-9]))-v1$/.test(ids[0])) return null;
+  if (ids.length !== 1 || !/^(?:nt-0[1-7]|pw-(?:0[1-9]|[1-9][0-9]{1,3}|10000))-v1$/.test(ids[0])) return null;
   if (via.length > 1 || (via.length && via[0] !== 'agent')) return null;
   return origin + 'dreams/' + ids[0] + '/';
 }

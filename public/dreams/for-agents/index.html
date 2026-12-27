@@ -57,7 +57,7 @@ if (!index.editions.length) {
   console.log("No published edition yet.");
 } else {
   const id = index.editions[0].edition_id;
-  if (!/^(?:nt-0[1-7]|pw-(?:0[1-9]|[1-9][0-9]))-v1$/.test(id)) {
+  if (!/^(?:nt-0[1-7]|pw-(?:0[1-9]|[1-9][0-9]{1,3}|10000))-v1$/.test(id)) {
     throw new Error("Unexpected edition ID");
   }
   const story = await read("/v1/editions/" + id + ".json");
