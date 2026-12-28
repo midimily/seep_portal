@@ -80,7 +80,7 @@ async function check() {
   try {
     const ctx = await browser.newContext({viewport: {width: 375, height: 812}, reducedMotion: 'reduce'});
     const visits = [], errors = [];
-    await ctx.route('**/*', route => {
+    const serve = route => {
       const req = route.request();
       const url = new URL(req.url());
       if (url.origin === read && req.isNavigationRequest()) {
@@ -91,7 +91,8 @@ async function check() {
       if (url.origin === portal && fs.existsSync(file)) return route.fulfill({path:file});
       errors.push(url.href);
       return route.abort();
-    });
+    };
+    await ctx.route('**/*', serve);
     const page = await ctx.newPage();
     page.setDefaultTimeout(4000);
     page.on('pageerror', e => errors.push(e.message));
@@ -117,6 +118,12 @@ async function check() {
     }
     await page.goto(portal + '/dreams/for-agents/');
     assert.ok(!(await page.content()).includes('via=agent'));
+    const plain = await browser.newPage({javaScriptEnabled:false,viewport:{width:320,height:640}});
+    await plain.route('**/*', serve);
+    await plain.goto(portal + '/dreams/?edition=pw-16-v1&' + source);
+    assert.equal(await plain.getAttribute('#continue', 'href'), read + '/');
+    assert.ok(await plain.locator('#continue').isVisible());
+    assert.match(await plain.innerText('main'), /enable JavaScript/);
     assert.deepEqual(visits, []);
     assert.deepEqual(errors, []);
     console.log('OK agent example and 10,000 IDs,', cases.length, 'edge and browser routes,',

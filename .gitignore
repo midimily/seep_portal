@@ -3,3 +3,5 @@ __pycache__/
 output/*.zip
 /output/pdf/seep-im-1.0-concept.pdf
 /docs/seep-im-1.0.md
+/output/seo-geo/
+/docs/seep-portal-seo-geo-plan.md

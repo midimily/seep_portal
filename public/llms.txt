@@ -4,13 +4,19 @@
 
 ## Product
 
-- [Seep for iPhone](https://seep.im/): write, explore and keep dreams locally.
+- [Seep for iPhone](https://seep.im/): save words without an account. Seep has no cloud sync and does not upload journals to Seep Read. Device backups and transfers depend on Apple settings.
+- [How to Keep a Dream Journal on iPhone](https://seep.im/guides/keep-a-dream-journal/): save a fragment and find it again in Collection.
+- [Make a Seven-Second Dream Postcard](https://seep.im/guides/dream-postcard/): compare two silent samples, preview a wallpaper or video and choose whether to share.
 - [App privacy](https://seep.im/privacy/): how private entries are handled.
 - [Support](https://seep.im/support/): contact and help.
 
 ## Seep Read
 
-- [Seep for agents](https://seep.im/dreams/for-agents/): discovery, citation and handoff.
+- [Seep for agents](https://seep.im/dreams/for-agents/): discovery, citation and optional read-only Reader MCP instructions.
+- [Pocket Worlds](https://read.seep.im/series/pocket-worlds/): one-minute stories with three endings.
+- [The Night Train](https://read.seep.im/series/the-night-train/): a story in chapters.
+- [Stories before bed](https://read.seep.im/collections/before-bed/)
+- [Stories to read together](https://read.seep.im/collections/read-together/)
 - [Seep Read](https://read.seep.im/): the only home for all published editions, including Pocket Worlds and The Night Train.
 - [Reading API](https://read.seep.im/for-agents/): read-only JSON endpoints.
 - [OpenAPI](https://read.seep.im/openapi.json)

@@ -5,20 +5,32 @@ from pathlib import Path
 import re
 import json
 import xml.etree.ElementTree as ET
-from urllib.parse import urljoin, urldefrag
+from urllib.parse import urljoin, urldefrag, urlsplit
 from urllib.request import Request, urlopen
 
 from sync_pages import ROOT, SOURCE, import_page
 
 PUBLIC = ROOT / 'public'
+SITE = 'https://seep.im/'
+READER = 'https://read.seep.im/'
 PAGES = {
     '': 'seep into mind', 'privacy/': 'Privacy Policy', 'support/': 'Seep Support',
     'dreams/': 'Stories have moved to Seep Read', 'dreams/for-agents/': 'Seep for agents',
+    'guides/keep-a-dream-journal/': 'How to Keep a Dream Journal on iPhone',
+    'guides/dream-postcard/': 'Make a Seven-Second Dream Postcard',
 }
-READ_LINKS = {'https://read.seep.im/' + path for path in (
+SERIES = {READER + 'series/' + name + '/' for name in ('pocket-worlds', 'the-night-train')}
+LISTS = {READER + 'collections/' + name + '/' for name in ('before-bed', 'read-together')}
+READ_LINKS = {READER + path for path in (
     '', 'for-agents/', 'v1/latest.json', 'v1/library.json', 'v1/archive.json',
     'feed.xml', 'openapi.json', 'llms.txt',
 )}
+ALLOWED = {
+    '': SERIES | {READER},
+    'dreams/': {READER},
+    'dreams/for-agents/': READ_LINKS | SERIES | LISTS | {READER + 'dreams/pw-16-v1/'},
+    'guides/dream-postcard/': {READER + 'series/pocket-worlds/'},
+}
 
 
 class Page(HTMLParser):
@@ -27,14 +39,27 @@ class Page(HTMLParser):
         self.links = []
         self.text = []
         self.in_main = False
+        self.tags, self.canonicals = {}, []
+        self.h1, self.titles = [], []
+        self.capture = None
         self.feed(html)
         self.close()
 
     def handle_starttag(self, tag, attrs):
         attrs = dict(attrs)
+        if tag in ('h1', 'title'):
+            self.capture = self.h1 if tag == 'h1' else self.titles
+            self.capture.append('')
+        if tag == 'meta':
+            key = attrs.get('name') or attrs.get('property')
+            if key in ('description', 'referrer', 'robots') or (key and key.startswith('og:')):
+                if key in self.tags:
+                    raise ValueError(f'Duplicate meta {key}')
+                self.tags[key] = attrs.get('content', '').strip()
         if tag == 'main':
             self.in_main = True
         if attrs.get('rel') == 'canonical':
+            self.canonicals.append(attrs['href'])
             return
         for key in ('src', 'href'):
             if key in attrs:
@@ -44,36 +69,83 @@ class Page(HTMLParser):
                 self.links.append(item.split()[0])
 
     def handle_endtag(self, tag):
+        if tag in ('h1', 'title'):
+            self.capture = None
         if tag == 'main':
             self.in_main = False
 
     def handle_data(self, data):
+        if self.capture is not None:
+            self.capture[-1] += data
         if self.in_main:
             self.text.extend(data.split())
 
 
 def check_links(path, links):
+    route = path.relative_to(PUBLIC).as_posix().removesuffix('index.html')
     for link in links:
-        if link.startswith(('#', 'mailto:')):
+        if link == 'mailto:mily@qmm.ee' and route in ('privacy/', 'support/'):
             continue
-        if link == 'https://read.seep.im/' and path == PUBLIC / 'index.html':
+        if link in ALLOWED.get(route, set()):
             continue
-        if link in READ_LINKS and PUBLIC / 'dreams' in path.parents:
-            continue
-        target, _ = urldefrag(link)
-        resource = (path.parent / target).resolve()
+        target, fragment = urldefrag(link)
+        resource = (path.parent / target).resolve() if target else path
         if resource.is_dir():
             resource /= 'index.html'
         if not resource.is_relative_to(PUBLIC) or not resource.is_file():
             raise ValueError(f'{path}: missing or external asset {link}')
+        if fragment and f'id="{fragment}"' not in resource.read_text():
+            raise ValueError(f'{path}: missing anchor {link}')
+
+
+def check_metadata(route, page, html):
+    url = SITE + route
+    tags = page.tags
+    if page.h1 != [PAGES[route]] or len(page.titles) != 1 or not page.titles[0].strip():
+        raise ValueError(f'{url} expected a unique title and correct H1')
+    if page.canonicals != [url] or 'noindex' in tags.get('robots', ''):
+        raise ValueError(f'Check canonical and indexing on {url}')
+    if not tags.get('description') or tags.get('referrer') != 'no-referrer':
+        raise ValueError(f'Check description and referrer on {url}')
+    schema = {'': 'WebSite', 'dreams/for-agents/': 'TechArticle'}.get(route,
+              'Article' if route.startswith('guides/') else 'WebPage')
+    expected = {'og:url': url, 'og:title': page.titles[0], 'og:description': tags['description'],
+                'og:type': 'article' if schema.endswith('Article') else 'website'}
+    if not tags.get('og:image:alt') or any(tags.get(k) != v for k, v in expected.items()):
+        raise ValueError(f'Incomplete sharing data on {url}')
+    image = tags.get('og:image', '')
+    if not re.fullmatch(r'https://seep\.im/assets/share/[a-z]+\.jpg', image):
+        raise ValueError(f'Invalid share image on {url}')
+    asset = PUBLIC / image.removeprefix(SITE)
+    if not asset.read_bytes().startswith(b'\xff\xd8\xff'):
+        raise ValueError(f'{asset} is not a JPEG')
+    metadata = re.findall(r'<script type="application/ld\+json"[^>]*>(.*?)</script>', html, re.S)
+    if len(metadata) != 1:
+        raise ValueError(f'Check structured data on {url}')
+    data = json.loads(metadata[0])
+    fields = {'@context': 'https://schema.org', '@type': schema, 'url': url, 'inLanguage': 'en',
+              'name': PAGES[route] if route else 'Seep', 'description': tags['description'], 'image': image}
+    if any(data.get(k) != v for k, v in fields.items()):
+        raise ValueError(f'Inconsistent structured data on {url}')
 
 
 def check(base):
+    titles, descriptions = set(), set()
     for route, title in PAGES.items():
         path = PUBLIC / route / 'index.html'
         html = path.read_text(encoding='utf-8')
         page = Page(html)
         check_links(path, page.links)
+        if set(ALLOWED.get(route, ())) - set(page.links):
+            raise ValueError(f'Missing reader links on {path}')
+        if route != 'dreams/':
+            check_metadata(route, page, html)
+            if page.titles[0] in titles or page.tags['description'] in descriptions:
+                raise ValueError(f'Duplicate title or description on {path}')
+            titles.add(page.titles[0])
+            descriptions.add(page.tags['description'])
+            if 'https://go.seep.im/reader/mcp' in html and route != 'dreams/for-agents/':
+                raise ValueError('Reader connection instructions belong on the agent page only')
         if not html.startswith('<!doctype html>\n<html lang="en">') or title not in ' '.join(page.text):
             raise ValueError(f'Unexpected content in {path}')
         if route in {'privacy/', 'support/'}:
@@ -84,15 +156,15 @@ def check(base):
         elif route == 'dreams/':
             if 'noindex,follow' not in html or 'nightly.js' not in page.links:
                 raise ValueError('Missing legacy handoff')
-        else:
-            if not route and ('dreams/nightly.js' in page.links or 'https://read.seep.im/' not in page.links):
+        elif not route:
+            if 'dreams/nightly.js' in page.links or READER not in page.links:
                 raise ValueError('The homepage should link directly to Seep Read')
-            url = 'https://seep.im/' + route
-            metadata = re.findall(r'<script type="application/ld\+json"[^>]*>(.*?)</script>', html, re.S)
-            if len(metadata) != 1 or json.loads(metadata[0]).get('url') != url:
-                raise ValueError(f'Check structured data on {path}')
-            if f'<link rel="canonical" href="{url}">' not in html:
-                raise ValueError(f'Check canonical link on {path}')
+            if not all(r in page.links for r in PAGES if r.startswith('guides/')):
+                raise ValueError('Missing homepage guide link')
+        elif route.startswith('guides/'):
+            marker = 'Save only' if 'journal' in route else 'Row a step'
+            if marker not in ' '.join(page.text):
+                raise ValueError(f'Missing guide steps on {route}')
         if base:
             for suffix in ('', 'index.html'):
                 url = urljoin(base.rstrip('/') + '/', route + suffix)
@@ -101,6 +173,13 @@ def check(base):
                         continue
                     published = response.read().decode('utf-8')
                     live = Page(published)
+                    if route != 'dreams/':
+                        check_metadata(route, live, published)
+                        final = urlsplit(response.geturl())
+                        requested = urlsplit(url)
+                        if (final.netloc != requested.netloc or final.path.removesuffix('index.html') != '/' + route
+                                or live.tags != page.tags or live.titles != page.titles):
+                            raise ValueError(f'{url} has unexpected final address or metadata')
                     expected = page.text
                     # Compare the edge's public placeholder only when every contact
                     # is protected. The rendered mailto links need a browser check.
@@ -113,16 +192,17 @@ def check(base):
                     if response.status != 200 or live.text != expected:
                         raise ValueError(f'{url} has unexpected content. Check redirects and caching.')
         print(f'OK /{route}  {title}')
-    for css in (PUBLIC / 'site.css', PUBLIC / 'dreams/nightly.css'):
+    for css in PUBLIC.rglob('*.css'):
         check_links(css, re.findall(r'url\("([^"]+)"\)', css.read_text()))
     sitemap = ET.parse(PUBLIC / 'sitemap.xml')
     locations = {node.text for node in sitemap.iter('{http://www.sitemaps.org/schemas/sitemap/0.9}loc')}
-    if locations != {'https://seep.im/' + route for route in PAGES if route != 'dreams/'}:
+    if len(list(sitemap.getroot())) != len(locations) or locations != {SITE + route for route in PAGES if route != 'dreams/'}:
         raise ValueError('Sitemap does not match the public pages')
     if 'Sitemap: https://seep.im/sitemap.xml' not in (PUBLIC / 'robots.txt').read_text():
         raise ValueError('Missing sitemap in robots.txt')
     discovery = (PUBLIC / 'llms.txt').read_text()
-    if any(url not in discovery for url in locations | (READ_LINKS - {'https://read.seep.im/llms.txt'})):
+    required = locations | SERIES | LISTS | (READ_LINKS - {READER + 'llms.txt'})
+    if not required <= set(re.findall(r'\]\((https://[^)]+)\)', discovery)) or 'go.seep.im' in discovery:
         raise ValueError('Missing reader links in llms.txt')
     for clip in ('farther', 'closer', 'forest', 'city'):
         file = PUBLIC / 'assets/postcards' / (clip + '.mp4')

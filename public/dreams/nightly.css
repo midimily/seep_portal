@@ -47,3 +47,14 @@
   .masthead nav a { display: flex; align-items: center; min-height: 44px; }
   .reader-sky { padding-top: 2rem; }
 }
+.series-links { display: flex; flex-wrap: wrap; gap: 0 1.65rem; margin-top: .55rem; }
+.series-links a { display: flex; align-items: center; min-height: 44px; font-size: .96rem; color: var(--gold); }
+.series-links a:hover { color: white; }
+.guide-links { max-width: 30rem; margin: 1rem auto 0 0; border-bottom: 1px solid #ffffff38; }
+.guide-links a { display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding: .95rem 0; border-top: 1px solid #ffffff38; text-align: left; text-decoration: none; font-weight: 500; }
+.guide-links span { color: var(--gold); font-size: 1.35rem; }
+.guide-links a:hover { color: var(--gold); }
+@media (max-width: 700px) {
+  .guide-links { margin: .7rem auto 3rem; }
+  .series-links { column-gap: 1rem; }
+}

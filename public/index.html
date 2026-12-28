@@ -3,11 +3,17 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Seep: Dream Journal for iPhone</title>
-  <meta name="description" content="A private dream journal for iPhone. Write down a dream, explore an illustrated scene by touch, and keep a moment as a wallpaper or a seven-second video postcard.">
+  <title>Seep | A Private Dream Journal for iPhone</title>
+  <meta name="description" content="Save a few words when you wake up. Explore a scene by touch, then keep a wallpaper or a seven-second silent postcard. No account required.">
   <meta name="referrer" content="no-referrer">
   <meta name="theme-color" content="#fdfbf9">
   <link rel="canonical" href="https://seep.im/">
+  <meta property="og:title" content="Seep | A Private Dream Journal for iPhone">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://seep.im/">
+  <meta property="og:description" content="Save a few words when you wake up. Explore a scene by touch, then keep a wallpaper or a seven-second silent postcard. No account required.">
+  <meta property="og:image" content="https://seep.im/assets/share/home.jpg">
+  <meta property="og:image:alt" content="Seep for iPhone with a rowboat facing a moonlit house at sea.">
   <link rel="icon" href="assets/icon.png" type="image/png">
   <link rel="apple-touch-icon" href="assets/icon.png">
   <link rel="preload" href="assets/fonts/eb-garamond.woff2" as="font" type="font/woff2" crossorigin>
@@ -22,10 +28,25 @@
     "@id": "https://seep.im/#site",
     "url": "https://seep.im/",
     "name": "Seep",
+    "description": "Save a few words when you wake up. Explore a scene by touch, then keep a wallpaper or a seven-second silent postcard. No account required.",
+    "image": "https://seep.im/assets/share/home.jpg",
     "inLanguage": "en",
-    "description": "A private dream journal for iPhone and a separate online collection of interactive AI fiction.",
     "hasPart": [
-      {"@type":"TechArticle","name":"Seep for agents","url":"https://seep.im/dreams/for-agents/"}
+      {
+        "@type": "Article",
+        "name": "How to Keep a Dream Journal on iPhone",
+        "url": "https://seep.im/guides/keep-a-dream-journal/"
+      },
+      {
+        "@type": "Article",
+        "name": "Make a Seven-Second Dream Postcard",
+        "url": "https://seep.im/guides/dream-postcard/"
+      },
+      {
+        "@type": "TechArticle",
+        "name": "Seep for agents",
+        "url": "https://seep.im/dreams/for-agents/"
+      }
     ]
   }
   </script>
@@ -70,7 +91,7 @@
           <p class="subtitle">A private dream journal for iPhone.</p>
           <p class="summary">Write down what you remember. Keep just the words, or explore an illustrated scene by touch.</p>
           <div class="actions">
-            <a class="watch" data-postcard="sea" href="assets/postcards/farther.mp4">
+            <a class="watch" id="postcard" data-postcard="sea" href="assets/postcards/farther.mp4">
               <svg aria-hidden="true"><use href="#play"/></svg>Watch a 7-second postcard
             </a>
             <span class="private"><svg aria-hidden="true"><use href="#lock"/></svg>No account needed</span>
@@ -94,8 +115,12 @@
       <div class="wrap">
         <div class="preview-text">
           <h2 class="night-label" id="nightly-tag">Seep Read <span aria-hidden="true">✦</span> Interactive fiction</h2>
-          <p id="nightly-line">Step into a dream. Choose how it ends.</p>
-          <p class="night-caption">Short stories by Seep Dreamer, written with AI. Your private journal stays separate.</p>
+          <p id="nightly-line">Read a dream. Choose how it ends.</p>
+          <p class="night-caption">Original English AI fiction by Seep Dreamer. Your private journal stays separate.</p>
+          <div class="series-links">
+            <a href="https://read.seep.im/series/pocket-worlds/">Read a one-minute story ↗</a>
+            <a href="https://read.seep.im/series/the-night-train/">Start The Night Train ↗</a>
+          </div>
         </div>
         <a class="watch" id="nightly-open" href="https://read.seep.im/">Explore the library <span aria-hidden="true">↗</span></a>
       </div>
@@ -157,6 +182,10 @@
               <p>Save your favorite moment as a wallpaper or a seven-second silent video postcard. Preview it before you share.</p>
             </div>
           </div>
+          <div class="guide-links">
+            <a href="guides/keep-a-dream-journal/">How to keep a dream journal on iPhone <span aria-hidden="true">→</span></a>
+            <a href="guides/dream-postcard/">Make a seven-second dream postcard <span aria-hidden="true">→</span></a>
+          </div>
         </div>
         <div class="phone" id="phone">
           <img loading="lazy" src="assets/screens/create.webp" width="780" height="1695" alt="Seep’s Create screen offers Save only, Enter dream and three samples.">
@@ -169,7 +198,7 @@
     <section class="wrap storage" aria-labelledby="privacy-title">
       <svg aria-hidden="true"><use href="#lock"/></svg>
       <h2 id="privacy-title">Your journal stays on your iPhone.</h2>
-      <p>Seep works without an account and has no cloud sync. Your device backup may include your journal, depending on your Apple settings.</p>
+      <p>Seep works without an account and has no cloud sync. It doesn’t upload your journal to Seep Read. Your device backup may include your journal, depending on your Apple settings.</p>
       <a href="privacy/">Read the privacy policy</a>
     </section>
   </main>
