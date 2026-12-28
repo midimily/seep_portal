@@ -8,6 +8,10 @@ from urllib.request import build_opener, HTTPRedirectHandler, Request, urlopen
 from check_site import PUBLIC, READER, SITE, PAGES, Page
 
 
+def release_request(url, method='GET', **headers):
+    return Request(url, method=method, headers={'User-Agent': 'SeepReleaseCheck/1.0', **headers})
+
+
 class FirstHop(HTTPRedirectHandler):
     def redirect_request(self, req, fp, code, msg, headers, newurl):
         return None
@@ -16,7 +20,7 @@ class FirstHop(HTTPRedirectHandler):
 def check_hop(args):
     method, url, expected = args
     try:
-        response = build_opener(FirstHop).open(Request(url, method=method), timeout=20)
+        response = build_opener(FirstHop).open(release_request(url, method=method), timeout=20)
     except HTTPError as error:
         response = error
     with response:
@@ -50,11 +54,11 @@ def check_pages(base):
         def check_asset(route):
             url = base + route
             if route.endswith('.mp4'):
-                with urlopen(Request(url, headers={'Range': 'bytes=0-31'}), timeout=20) as response:
+                with urlopen(release_request(url, Range='bytes=0-31'), timeout=20) as response:
                     assert response.status == 206 and response.headers.get('Content-Range', '').startswith('bytes 0-31/'), url
                     assert response.read(32)[4:8] == b'ftyp', url
                 return
-            with urlopen(url, timeout=20) as response:
+            with urlopen(release_request(url), timeout=20) as response:
                 assert response.status == 200 and response.geturl() == url, url
                 data = response.read()
                 if route.endswith('/') or not route:

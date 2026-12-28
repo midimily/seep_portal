@@ -55,6 +55,7 @@ async function check() {
     if (params.size === 1 && params.has('edition')) assert.ok(!example.test(params.get('edition')), query);
   }
   const {onRequest} = await import('../functions/dreams/index.js');
+  assert.equal((await import('../functions/dreams/index.html.js')).onRequest, onRequest);
   const edge = (url, method='GET') => onRequest({request:new Request(portal + url, {method}), next:() => null});
   const paths = ['/dreams', '/dreams/', '/dreams/index.html'];
   assert.deepEqual(JSON.parse(fs.readFileSync(path.join(root, '_routes.json'))).include, paths);
