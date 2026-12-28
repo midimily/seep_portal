@@ -7,7 +7,8 @@ const { chromium } = require('playwright');
 const portal = 'https://seep.im';
 const read = 'https://read.seep.im';
 const root = path.join(__dirname, '../public');
-const cases = [['', read + '/']];
+const source = 'utm_source=chatgpt.com';
+const cases = [['', read + '/'], ['?' + source, read + '/']];
 const issues = {
   nt: [1, 2, 3, 4, 5, 6, 7],
   pw: [1, 2, 3, 4, 5, 9, 10, 99, 100, 101, 999, 1000, 9999, 10000],
@@ -15,8 +16,9 @@ const issues = {
 for (const [series, numbers] of Object.entries(issues)) {
   for (const i of numbers) {
     const id = series + '-' + String(i).padStart(2, '0') + '-v1';
-    for (const suffix of ['', '&via=agent']) {
-      cases.push(['?edition=' + id + suffix, read + '/dreams/' + id + '/']);
+    for (const query of [`edition=${id}`, `edition=${id}&via=agent`,
+      `edition=${id}&${source}`, `${source}&edition=${id}&via=agent`]) {
+      cases.push(['?' + query, read + '/dreams/' + id + '/']);
     }
   }
 }
@@ -25,6 +27,11 @@ const rejected = ['?edition=nt-08-v1', '?edition=pw-00-v1', '?edition=', '?editi
   '?edition=pw-99999-v1', '?edition=pw-100000-v1', '?edition=pw-100-v2', '?edition=nt-100-v1',
   '?via=agent', '?edition=nt-01-v1&via=x', '?edition=nt-01-v1&via=agent&via=agent',
   '?edition=nt-01-v1&edition=pw-02-v1', '?edition=pw-02-v1&id=2', '?edition=pw-02-v1%2F..'];
+rejected.push('?' + source + '&' + source, '?utm_source=', '?utm_source=CHATGPT.COM',
+  '?utm_source=chatgpt.com.example', '?utm_source=other&edition=nt-01-v1',
+  ...['choice=1', 'user=1', 'redirect=https://example.invalid/', 'extra=1', 'via=web',
+    'edition=pw-16-v1', 'utm_source=other', source].map(key => '?edition=pw-16-v1&' + source + '&' + key),
+  ...rejected.map(query => query + '&' + source));
 
 async function check() {
   // Keep the runnable example in the agent guide in sync with both resolvers.
@@ -36,20 +43,35 @@ async function check() {
     assert.ok(example.test(id), id);
     assert.equal(destination(new URLSearchParams({edition: id})), read + '/dreams/' + id + '/');
   }
-  for (const [query] of cases.slice(1)) assert.ok(example.test(new URLSearchParams(query).get('edition')));
+  for (const [query, target] of cases) {
+    const params = new URLSearchParams(query);
+    if (params.has('edition')) assert.ok(example.test(params.get('edition')));
+    const original = params.toString();
+    assert.equal(destination(params), target);
+    assert.equal(params.toString(), original);
+  }
   for (const query of rejected) {
     const params = new URLSearchParams(query);
     if (params.size === 1 && params.has('edition')) assert.ok(!example.test(params.get('edition')), query);
   }
   const {onRequest} = await import('../functions/dreams/index.js');
   const edge = (url, method='GET') => onRequest({request:new Request(portal + url, {method}), next:() => null});
-  for (const [query, target] of cases) {
-    const response = await edge('/dreams/' + query);
-    assert.equal(response.status, 308);
-    assert.equal(response.headers.get('Location'), target);
-    assert.equal(response.headers.get('Referrer-Policy'), 'no-referrer');
+  const paths = ['/dreams', '/dreams/', '/dreams/index.html'];
+  assert.deepEqual(JSON.parse(fs.readFileSync(path.join(root, '_routes.json'))).include, paths);
+  for (const entry of paths) {
+    for (const method of ['GET', 'HEAD']) {
+      for (const [query, target] of cases) {
+        const response = await edge(entry + query, method);
+        assert.equal(response.status, 308);
+        assert.equal(response.headers.get('Location'), target);
+        assert.equal(response.headers.get('Referrer-Policy'), 'no-referrer');
+        assert.equal(response.headers.get('Cache-Control'), 'no-store');
+      }
+      for (const query of rejected) assert.equal(await edge(entry + query, method), null);
+    }
   }
-  for (const query of rejected) assert.equal(await edge('/dreams/' + query), null);
+  assert.equal(await edge('/guides/dream-postcard/'), null);
+  assert.equal(await edge('/guides/keep-a-dream-journal/'), null);
   assert.equal(await edge('/dreams/for-agents/'), null);
   assert.equal(await edge('/dreams/', 'POST'), null);
   const executablePath = process.env.CHROME_PATH || ['/Applications/Google Chrome.app/Contents/MacOS/Google Chrome',

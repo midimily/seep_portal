@@ -1,6 +1,9 @@
 // This resolver runs on the edge and on static-only hosts. No catalog fetch.
-export function destination(params) {
+export function destination(query) {
   const origin = 'https://read.seep.im/';
+  const params = new URLSearchParams(query);
+  const sources = params.getAll('utm_source');
+  if (sources.length === 1 && sources[0] === 'chatgpt.com') params.delete('utm_source');
   const ids = params.getAll('edition');
   const via = params.getAll('via');
   if ([...params.keys()].some(key => key !== 'edition' && key !== 'via')) return null;
