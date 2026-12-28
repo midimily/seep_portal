@@ -43,6 +43,7 @@ python3 -m http.server 4173 --bind 127.0.0.1 --directory public
 - 在运行中的本地静态服务上执行 `python3 scripts/check_site.py --base http://127.0.0.1:4173/` 和 `SCREEN_DIR=output/seo-geo/local node scripts/check_layout.cjs`。检查器验证 320、390、1280 像素排版、键盘操作、无脚本回退、隐私、媒体按需播放和失败恢复。
 - 发布前先执行 `python3 scripts/check_reader.py`。它仅使用公开样例，在维护环境检查阅读站原文和 Reader 的只读工具。接口未通过时撤下对应说明，保留已验证的普通链接。系列入口可回退到书库的 `#pocket-worlds` 和 `#night-train`，无法访问的书单先隐藏，同步更新外链清单。
 - 在分支的 Cloudflare Pages 预览通过下列检查后合并到 main。把 BASE 换为预览地址，发布后用 `https://seep.im/` 重跑。另用 `https://www.seep.im/` 核实提审入口和邮箱。确认上一正常版本可回退。发现错篇、额外请求、隐私或政策问题时先回退官网，保留当前 App 版本的提审正文。
+- 本次沿用四个原有视频。`pages.dev` 有时对 Range 请求返回完整 MP4，因此预览检查要求本地、预览与正式文件逐字节相同，且正式域名的首尾两段都返回 206、正确的 Content-Range 和对应数据。若更换视频，应先在可分段访问的测试域名核验新文件，再更新比对基线。
 
 ```sh
 python3 scripts/check_site.py --base "$BASE"

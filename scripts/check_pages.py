@@ -35,6 +35,26 @@ def check_hop(args):
             assert 'no-store' in headers.get('Cache-Control', ''), url
 
 
+def check_movie(base, route, preview):
+    local = (PUBLIC / route).read_bytes()
+    # pages.dev may serve the whole asset for a Range request. Require an
+    # identical deployed movie and real partial reads on the custom domain.
+    for host in ([base, SITE] if preview else [base]):
+        url = host + route
+        with urlopen(release_request(url), timeout=30) as response:
+            assert response.status == 200 and response.geturl() == url, url
+            assert response.headers.get_content_type() == 'video/mp4' and response.read() == local, url
+        for start, end in [(0, 31), (len(local) - 1024, len(local) - 1)]:
+            req = release_request(url, Range=f'bytes={start}-{end}')
+            with urlopen(req, timeout=30) as response:
+                if preview and host == base and response.status == 200:
+                    assert response.read() == local, url
+                    continue
+                assert response.status == 206, url
+                assert response.headers.get('Content-Range') == f'bytes {start}-{end}/{len(local)}', url
+                assert response.read() == local[start:end+1], url
+
+
 def check_pages(base):
     preview = urlsplit(base).hostname.endswith('.pages.dev')
     with ThreadPoolExecutor(max_workers=4) as pool:
@@ -54,9 +74,7 @@ def check_pages(base):
         def check_asset(route):
             url = base + route
             if route.endswith('.mp4'):
-                with urlopen(release_request(url, Range='bytes=0-31'), timeout=20) as response:
-                    assert response.status == 206 and response.headers.get('Content-Range', '').startswith('bytes 0-31/'), url
-                    assert response.read(32)[4:8] == b'ftyp', url
+                check_movie(base, route, preview)
                 return
             with urlopen(release_request(url), timeout=20) as response:
                 assert response.status == 200 and response.geturl() == url, url
@@ -76,7 +94,7 @@ def check_pages(base):
         items += [p.relative_to(PUBLIC).as_posix() for folder in ('share','postcards')
                   for p in (PUBLIC / 'assets' / folder).glob('*') if p.suffix in ('.jpg', '.mp4')]
         list(pool.map(check_asset, items))
-        print('OK indexing headers, discovery files, share images and 206 video ranges')
+        print('OK indexing headers, discovery files, share images, matching MP4s and custom domain 206 ranges')
 
 
 if __name__ == '__main__':
