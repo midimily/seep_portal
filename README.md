@@ -39,6 +39,7 @@ python3 -m http.server 4173 --bind 127.0.0.1 --directory public
 ## 搜索、分享和阅读站验收
 
 - 两篇英文指南在 `public/guides/`。站点地图仅列首页、两篇指南、隐私、支持与助手页。旧入口继续保留 noindex。首页与指南使用普通超链接，访客点击前不连接阅读站。只在助手页提供 Reader MCP 地址。
+- `public/_headers` 只允许同源脚本，禁止页面发起后台连接。首页、指南和故事入口使用 no-transform 限制边缘插入统计脚本。隐私和支持保留 Cloudflare 邮箱保护，因此边缘仍可能插入外部脚本标签，浏览器必须在发出请求前阻止它。验收时同时检查真实网络请求和邮箱链接。
 - 公开分享卡片位于 `public/assets/share/`。可用 `node scripts/share_cards.cjs` 从官网静帧、字体和文字重新渲染六张 1200 × 630 JPEG。脚本使用 Playwright 与 Chromium，已安装 Chrome 时可以设置 `CHROME_PATH`。
 - 在运行中的本地静态服务上执行 `python3 scripts/check_site.py --base http://127.0.0.1:4173/` 和 `SCREEN_DIR=output/seo-geo/local node scripts/check_layout.cjs`。检查器验证 320、390、1280 像素排版、键盘操作、无脚本回退、隐私、媒体按需播放和失败恢复。
 - 发布前先执行 `python3 scripts/check_reader.py`。它仅使用公开样例，在维护环境检查阅读站原文和 Reader 的只读工具。接口未通过时撤下对应说明，保留已验证的普通链接。系列入口可回退到书库的 `#pocket-worlds` 和 `#night-train`，无法访问的书单先隐藏，同步更新外链清单。

@@ -81,6 +81,11 @@ def check_pages(base):
                 data = response.read()
                 if route.endswith('/') or not route:
                     assert ('noindex' in response.headers.get('X-Robots-Tag', '')) == preview, url
+                    assert response.headers.get('Referrer-Policy') == 'no-referrer', url
+                    policy = response.headers.get('Content-Security-Policy', '').split(';')
+                    assert {"script-src 'self'", "connect-src 'none'"} <= {rule.strip() for rule in policy}, url
+                    if route not in ('privacy/', 'support/'):
+                        assert 'no-transform' in response.headers.get('Cache-Control', ''), url
                     page = Page(data.decode())
                     assert page.canonicals == [SITE + route] and page.h1 == [PAGES[route]], url
                 elif route == 'robots.txt':
