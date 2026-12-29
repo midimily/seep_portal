@@ -5,7 +5,7 @@ from urllib.error import HTTPError
 from urllib.parse import urlsplit
 from urllib.request import build_opener, HTTPRedirectHandler, Request, urlopen
 
-from check_site import PUBLIC, READER, SITE, PAGES, Page
+from check_site import BADGE, PUBLIC, READER, SITE, PAGES, Page, check_store
 
 
 def release_request(url, method='GET', **headers):
@@ -87,19 +87,22 @@ def check_pages(base):
                     if route not in ('privacy/', 'support/'):
                         assert 'no-transform' in response.headers.get('Cache-Control', ''), url
                     page = Page(data.decode())
+                    check_store(route, page)
                     assert page.canonicals == [SITE + route] and page.h1 == [PAGES[route]], url
                 elif route == 'robots.txt':
                     assert 'Sitemap: '+SITE+'sitemap.xml' in data.decode(), url
                 else:
                     if route.endswith('.jpg'):
                         assert response.headers.get_content_type() == 'image/jpeg', url
+                    if route == BADGE:
+                        assert response.headers.get_content_type() == 'image/svg+xml', url
                     assert data == (PUBLIC / route).read_bytes(), url
 
-        items = [r for r in PAGES if r != 'dreams/'] + ['robots.txt', 'sitemap.xml', 'llms.txt']
+        items = [r for r in PAGES if r != 'dreams/'] + ['robots.txt', 'sitemap.xml', 'llms.txt', BADGE]
         items += [p.relative_to(PUBLIC).as_posix() for folder in ('share','postcards')
                   for p in (PUBLIC / 'assets' / folder).glob('*') if p.suffix in ('.jpg', '.mp4')]
         list(pool.map(check_asset, items))
-        print('OK indexing headers, discovery files, share images, matching MP4s and custom domain 206 ranges')
+        print('OK indexing, App Store links and badge, discovery files, share images, matching MP4s and custom domain 206 ranges')
 
 
 if __name__ == '__main__':

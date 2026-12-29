@@ -10,6 +10,8 @@
 - [App privacy](https://seep.im/privacy/): how private entries are handled.
 - [Support](https://seep.im/support/): contact and help.
 
+Seep for iPhone includes four offline stories, including the first three nights of The Night Train. The complete library is on Seep Read. Web choices and bookmarks stay in the current browser and do not sync with the app. Clearing reading data in the app leaves the draft and journal intact.
+
 ## Seep Read
 
 - [Seep for agents](https://seep.im/dreams/for-agents/): discovery, citation and optional read-only Reader MCP instructions.

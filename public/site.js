@@ -44,14 +44,14 @@ function initPlayer() {
     city: { title: 'Floating city', clip: 'city', art: 'float' },
   };
 
-  let source;
+  let opener;
   function playClip(clip) {
     problem.hidden = true;
     directions.querySelectorAll('button').forEach(button => {
       button.setAttribute('aria-pressed', button.dataset.direction === clip);
     });
     player.querySelector('#caption').textContent = '“' + captions[clip] + '”';
-    video.src = new URL(clip + '.mp4', source).href;
+    video.src = new URL(clip + '.mp4', opener.href).href;
     problem.querySelector('a').href = video.src;
     // Native controls remain available if the browser requires a second tap.
     video.play().catch(() => {
@@ -66,8 +66,8 @@ function initPlayer() {
       event.preventDefault();
       const scene = scenes[link.dataset.postcard];
       player.querySelector('#player-title').textContent = scene.title;
-      source = link.href;
-      video.poster = new URL('../scenes/' + scene.art + '.webp', source).href;
+      opener = link;
+      video.poster = new URL('../scenes/' + scene.art + '.webp', link.href).href;
       video.setAttribute('aria-label', scene.title + ' silent postcard');
       directions.hidden = link.dataset.postcard !== 'sea';
       player.showModal();
@@ -83,8 +83,12 @@ function initPlayer() {
     if (event.target === player) player.close();
   });
   player.addEventListener('close', () => {
+    if (player.open) return;
     video.pause();
     video.removeAttribute('src');
     video.load();
+    // Some touch browsers don't focus a tapped link before opening the dialog.
+    opener?.focus({preventScroll: true});
+    opener = null;
   });
 }

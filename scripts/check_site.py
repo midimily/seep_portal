@@ -8,11 +8,19 @@ import xml.etree.ElementTree as ET
 from urllib.parse import urljoin, urldefrag, urlsplit
 from urllib.request import Request, urlopen
 
-from sync_pages import ROOT, SOURCE, import_page
+from sync_pages import RELEASE, ROOT, SECTIONS, SOURCE, import_page
 
 PUBLIC = ROOT / 'public'
 SITE = 'https://seep.im/'
 READER = 'https://read.seep.im/'
+STORE = 'https://apps.apple.com/app/id6849836856'
+BADGE = 'assets/app-store.svg'
+AVAILABILITY = 'Availability varies by country or region.'
+STORE_AREAS = {
+    '': {'hero', 'app', 'player', 'footer'},
+    'guides/keep-a-dream-journal/': {'main'},
+    'guides/dream-postcard/': {'main', 'player'},
+}
 PAGES = {
     '': 'seep into mind', 'privacy/': 'Privacy Policy', 'support/': 'Seep Support',
     'dreams/': 'Stories have moved to Seep Read', 'dreams/for-agents/': 'Seep for agents',
@@ -26,10 +34,11 @@ READ_LINKS = {READER + path for path in (
     'feed.xml', 'openapi.json', 'llms.txt',
 )}
 ALLOWED = {
-    '': SERIES | {READER},
+    '': SERIES | {READER, STORE},
     'dreams/': {READER},
     'dreams/for-agents/': READ_LINKS | SERIES | LISTS | {READER + 'dreams/pw-16-v1/'},
-    'guides/dream-postcard/': {READER + 'series/pocket-worlds/'},
+    'guides/keep-a-dream-journal/': {STORE},
+    'guides/dream-postcard/': {READER + 'series/pocket-worlds/', STORE},
 }
 
 
@@ -42,11 +51,24 @@ class Page(HTMLParser):
         self.tags, self.canonicals = {}, []
         self.h1, self.titles = [], []
         self.capture = None
+        self.areas, self.store_areas, self.badges = [None], [], []
+        self.anchor = None
         self.feed(html)
         self.close()
 
     def handle_starttag(self, tag, attrs):
         attrs = dict(attrs)
+        if tag in ('main', 'section', 'dialog', 'footer'):
+            area = 'hero' if 'hero' in attrs.get('class', '').split() else attrs.get('id')
+            if tag == 'section' and area not in ('hero', 'app'):
+                area = self.areas[-1]
+            self.areas.append(tag if tag in ('main', 'footer') else area)
+        if tag == 'a':
+            self.anchor = attrs.get('href')
+            if self.anchor == STORE:
+                self.store_areas.append(self.areas[-1])
+        if tag == 'img' and attrs.get('src', '').endswith('app-store.svg'):
+            self.badges.append((self.anchor, self.areas[-1], attrs['src']))
         if tag in ('h1', 'title'):
             self.capture = self.h1 if tag == 'h1' else self.titles
             self.capture.append('')
@@ -69,6 +91,12 @@ class Page(HTMLParser):
                 self.links.append(item.split()[0])
 
     def handle_endtag(self, tag):
+        if tag in ('main', 'section', 'dialog', 'footer'):
+            if len(self.areas) == 1:
+                raise ValueError(f'Unmatched closing tag </{tag}>')
+            self.areas.pop()
+        if tag == 'a':
+            self.anchor = None
         if tag in ('h1', 'title'):
             self.capture = None
         if tag == 'main':
@@ -79,6 +107,38 @@ class Page(HTMLParser):
             self.capture[-1] += data
         if self.in_main:
             self.text.extend(data.split())
+
+
+def check_store(route, page):
+    # Count every occurrence, including the footer and dialog outside <main>.
+    expected = STORE_AREAS.get(route, set())
+    store_links = [link for link in page.links if 'apps.apple.com' in link.lower()]
+    if (set(page.store_areas) != expected or len(page.store_areas) != len(expected)
+            or store_links != [STORE] * len(expected)):
+        raise ValueError(f'Unexpected App Store destination or location on /{route}')
+    if page.badges != ([(STORE, 'hero', BADGE)] if not route else []):
+        raise ValueError(f'Expected a single self-hosted App Store badge in the homepage hero, check /{route}')
+
+
+def check_release(route, page, html):
+    name = route.rstrip('/')
+    contacts = 2 if name == 'privacy' else 1
+    if html.count('<section>') != SECTIONS[name] or page.links.count('mailto:mily@qmm.ee') != contacts:
+        raise ValueError(f'Check sections and support email on /{route}')
+    markers = [f'iPhone {RELEASE}', 'reading position', 'choices', 'bookmarks', 'backups',
+               'Clear reading data', 'Your draft and Collection stay as they are.', 'Delete dream']
+    if name == 'support':
+        markers += ['completion records', 'The Night Train', 'work offline']
+        if AVAILABILITY not in html:
+            raise ValueError('Missing App Store availability note on the support page')
+    else:
+        markers += ['which stories you finish and when', 'Seep does not send this information to us.']
+    body = ' '.join(page.text)
+    for marker in markers:
+        if marker not in body:
+            raise ValueError(f'/{route} is missing "{marker}"')
+    if SOURCE.is_dir() and import_page(SOURCE / route / 'index.html') != html:
+        raise ValueError(f'/{route} differs from the App release pages')
 
 
 def check_links(path, links):
@@ -130,14 +190,19 @@ def check_metadata(route, page, html):
 
 
 def check(base):
+    badge = ET.parse(PUBLIC / BADGE).getroot()
+    if (badge.tag != '{http://www.w3.org/2000/svg}svg' or
+            not badge.findtext('{*}title', '').startswith('Download_on_the_App_Store_Badge_US-UK_')):
+        raise ValueError('Expected the English App Store download badge')
     titles, descriptions = set(), set()
     for route, title in PAGES.items():
         path = PUBLIC / route / 'index.html'
         html = path.read_text(encoding='utf-8')
         page = Page(html)
         check_links(path, page.links)
+        check_store(route, page)
         if set(ALLOWED.get(route, ())) - set(page.links):
-            raise ValueError(f'Missing reader links on {path}')
+            raise ValueError(f'Missing external links on {path}')
         if route != 'dreams/':
             check_metadata(route, page, html)
             if page.titles[0] in titles or page.tags['description'] in descriptions:
@@ -149,10 +214,7 @@ def check(base):
         if not html.startswith('<!doctype html>\n<html lang="en">') or title not in ' '.join(page.text):
             raise ValueError(f'Unexpected content in {path}')
         if route in {'privacy/', 'support/'}:
-            if html.count('<section>') != 6 or 'mailto:mily@qmm.ee' not in page.links:
-                raise ValueError(f'Check sections and support email in {path}')
-            if SOURCE.is_dir() and import_page(SOURCE / route / 'index.html') != html:
-                raise ValueError(f'{path} differs from the App release pages')
+            check_release(route, page, html)
         elif route == 'dreams/':
             if 'noindex,follow' not in html or 'nightly.js' not in page.links:
                 raise ValueError('Missing legacy handoff')
@@ -173,6 +235,9 @@ def check(base):
                         continue
                     published = response.read().decode('utf-8')
                     live = Page(published)
+                    check_store(route, live)
+                    if route == 'support/' and AVAILABILITY not in published:
+                        raise ValueError(f'{url} missing App Store availability note')
                     if route != 'dreams/':
                         check_metadata(route, live, published)
                         final = urlsplit(response.geturl())
@@ -201,6 +266,8 @@ def check(base):
     if 'Sitemap: https://seep.im/sitemap.xml' not in (PUBLIC / 'robots.txt').read_text():
         raise ValueError('Missing sitemap in robots.txt')
     discovery = (PUBLIC / 'llms.txt').read_text()
+    if 'apps.apple.com' in discovery.lower():
+        raise ValueError('Keep the App Store URL on the homepage and guides only')
     required = locations | SERIES | LISTS | (READ_LINKS - {READER + 'llms.txt'})
     if not required <= set(re.findall(r'\]\((https://[^)]+)\)', discovery)) or 'go.seep.im' in discovery:
         raise ValueError('Missing reader links in llms.txt')

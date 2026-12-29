@@ -6,10 +6,12 @@ from pathlib import Path
 import re
 
 ROOT = Path(__file__).resolve().parents[1]
-SOURCE = ROOT.parent / 'seep/harness/.build/app-store/1.0.0/pages'
+RELEASE = '1.2.0'
+SOURCE = ROOT.parent / 'seep/harness/.build/app-store' / RELEASE / 'pages'
+SECTIONS = {'privacy': 7, 'support': 9}
 INFO = {
-    'privacy': ('Privacy Policy', 'Learn what Seep keeps on your iPhone, how device backups work and what happens when you share a postcard or delete a dream.', 'a lantern in a misty forest'),
-    'support': ('Seep Support', 'Get help saving and finding a dream, choosing a scene, exporting a wallpaper or video, and deleting an entry in Seep for iPhone.', 'a lantern above the rooftops'),
+    'privacy': ('Privacy Policy', 'Learn how Seep stores your journal, reading progress and bookmarks on iPhone, what backups may include and how to clear reading data separately.', 'a lantern in a misty forest'),
+    'support': ('Seep Support', 'Get help saving dreams, reading offline, finding bookmarks, clearing reading history and exporting a wallpaper or video in Seep for iPhone.', 'a lantern above the rooftops'),
 }
 
 
@@ -37,13 +39,23 @@ def metadata(route, title):
 
 
 def import_page(path):
+    route = path.parent.name
     html = path.read_text(encoding='utf-8')
     title = re.findall(r'<title>([^<]+)</title>', html)
     if len(title) != 1 or html.count('</head>') != 1 or 'rel="canonical"' in html:
         raise ValueError(f'Unexpected metadata in {path}')
-    if html.count('<section>') != 6 or 'iPhone 1.0</p>' not in html:
-        raise ValueError(f'{path} is not the reviewed 1.0 release. Check the policy baseline first.')
-    html = html.replace('</head>', metadata(path.parent.name, title[0]) + '\n</head>')
+    if html.count('<section>') != SECTIONS[route] or f'iPhone {RELEASE}</p>' not in html:
+        raise ValueError(f'{path} does not match the reviewed {RELEASE} release. Check the policy baseline first.')
+    html = html.replace('</head>', metadata(route, title[0]) + '\n</head>')
+    if route == 'support':
+        # Keep the approved FAQ intact. Storefront availability is a website note.
+        if html.count('</main>') != 1:
+            raise ValueError(f'Unexpected support page structure in {path}')
+        html = html.replace('</main>', '''</main>
+<aside style="margin-bottom:1.4rem">
+  <strong>App Store</strong> · Availability varies by country or region.
+  <a href="../index.html#app">Explore Seep for iPhone and Seep Read</a>
+</aside>''')
     if html.count('<span class="brand">') != 1 or html.count('Seep</span>') != 1:
         raise ValueError(f'Unexpected header in {path}. Check the upstream template.')
     return (html.replace('<span class="brand">', '<a href="../index.html" class="brand" aria-label="Seep home">')
