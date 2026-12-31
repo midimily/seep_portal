@@ -8,7 +8,7 @@ import xml.etree.ElementTree as ET
 from urllib.parse import urljoin, urldefrag, urlsplit
 from urllib.request import Request, urlopen
 
-from sync_pages import RELEASE, ROOT, SECTIONS, SOURCE, import_page
+from sync_pages import EMAIL, NOTICE, RELEASE, ROOT, SECTIONS, SOURCE, import_page
 
 PUBLIC = ROOT / 'public'
 SITE = 'https://seep.im/'
@@ -34,6 +34,7 @@ READ_LINKS = {READER + path for path in (
     'feed.xml', 'openapi.json', 'llms.txt',
 )}
 ALLOWED = {
+    'privacy/': {NOTICE},
     '': SERIES | {READER, STORE},
     'dreams/': {READER},
     'dreams/for-agents/': READ_LINKS | SERIES | LISTS | {READER + 'dreams/pw-16-v1/'},
@@ -46,6 +47,7 @@ class Page(HTMLParser):
     def __init__(self, html):
         super().__init__()
         self.links = []
+        self.anchors = []
         self.text = []
         self.in_main = False
         self.tags, self.canonicals = {}, []
@@ -65,6 +67,7 @@ class Page(HTMLParser):
             self.areas.append(tag if tag in ('main', 'footer') else area)
         if tag == 'a':
             self.anchor = attrs.get('href')
+            self.anchors.append(self.anchor)
             if self.anchor == STORE:
                 self.store_areas.append(self.areas[-1])
         if tag == 'img' and attrs.get('src', '').endswith('app-store.svg'):
@@ -120,31 +123,69 @@ def check_store(route, page):
         raise ValueError(f'Expected a single self-hosted App Store badge in the homepage hero, check /{route}')
 
 
+def check_studio_copy(route, text):
+    # A statement specific to the public reader is valid. A blanket denial of
+    # AI transfers contradicts the optional, consent-based Studio workflow.
+    denial = (r"\b(?:never|not|no|cannot|\w+n['’]t)\b[^.!?]{0,55}"
+              r"\b(?:(?:upload|send|share|transmit|transfer)s?|uploaded|sent|shared|transmitted|transferred)"
+              r"\b[^.!?]{0,100}\b(?:AI|OpenAI|Seep Guru)\b")
+    if re.search(denial, text, re.I):
+        raise ValueError(f'Check for an outdated no-AI-upload claim on /{route}')
+    required = {
+        '': ['You choose what to share.', 'Dream Studio', 'give permission', 'Seep Guru and OpenAI',
+             'does not sync to Seep Read', 'Studio copies are excluded from device backup'],
+        'guides/keep-a-dream-journal/': ['Dream Studio', 'separate copy', 'Seep Guru and OpenAI',
+                                        'Deleting the original', 'Keep the original phone', 'Create a scene'],
+        'guides/dream-postcard/': ['local scene', 'Dream Studio', 'AI narration', 'separate controls'],
+        'llms.txt': ['offline journaling', 'Dream Studio', 'Seep Guru and OpenAI', 'explicit permission',
+                     'cannot read your journal'],
+    }
+    for marker in required.get(route, ()):
+        if marker not in text:
+            raise ValueError(f'/{route} is missing "{marker}"')
+
+
 def check_release(route, page, html):
     name = route.rstrip('/')
     contacts = 2 if name == 'privacy' else 1
-    if html.count('<section>') != SECTIONS[name] or page.links.count('mailto:mily@qmm.ee') != contacts:
+    if (html.count('<section>') != SECTIONS[name] or page.anchors.count('mailto:' + EMAIL) != contacts
+            or 'data-cfemail' in html or 'Shenzhen Midi Consulting Co., Ltd.' not in html):
         raise ValueError(f'Check sections and support email on /{route}')
+    other = 'support' if name == 'privacy' else 'privacy'
+    if '../index.html' not in page.anchors or f'../{other}/index.html' not in page.anchors:
+        raise ValueError(f'Check home and cross-page navigation on /{route}')
     markers = [f'iPhone {RELEASE}', 'reading position', 'choices', 'bookmarks', 'backups',
-               'Clear reading data', 'Your draft and Collection stay as they are.', 'Delete dream']
+               'Clear reading data', 'Your draft and Collection stay as they are.', 'Delete dream',
+               'Dream Studio', 'Save & review', 'Keep on this iPhone only', 'Seep Guru and OpenAI',
+               'permission to share', 'Send for AI reading', 'AI narration are separate choices, both off by default',
+               '24 hours', 'Keep work', 'Studio copies are excluded from device backup',
+               'Discard request', 'Disconnect this iPhone from Guru', 'Delete saved work',
+               'Delete local copy only', 'It does not cancel a server job.', 'credentials and keys']
     if name == 'support':
-        markers += ['completion records', 'The Night Train', 'work offline']
-        if AVAILABILITY not in html:
+        markers += ['completion records', 'The Night Train', 'work offline', 'Continue with text only',
+                    'Create with selected media', 'Resume request', 'Finish receipt', 'Finish discarding',
+                    'eligible short passages', 'original installation key', 'Create from these words']
+        if AVAILABILITY not in html or '../index.html#app' not in page.anchors:
             raise ValueError('Missing App Store availability note on the support page')
     else:
-        markers += ['which stories you finish and when', 'Seep does not send this information to us.']
+        if page.anchors.count(NOTICE) != 1 or page.links.count(NOTICE) != 1:
+            raise ValueError('Check the exact public Dream Studio notice link')
+        markers += ['Effective 31 December 2026', 'which stories you finish and when',
+                    'Seep does not send this information to us.', 'Seep Guru in Tokyo',
+                    'illustration brief', 'displayed script', 'save receipt', 'within a minute after expiry',
+                    '30 days after the credential', '30 days after the request', '90 days after reconciliation',
+                    'outside Japan', 'abuse monitoring logs for up to 30 days', 'safety or legal reasons',
+                    'Deletion at Guru does not remove those records.', 'withdrawing consent']
     body = ' '.join(page.text)
     for marker in markers:
         if marker not in body:
             raise ValueError(f'/{route} is missing "{marker}"')
-    if SOURCE.is_dir() and import_page(SOURCE / route / 'index.html') != html:
-        raise ValueError(f'/{route} differs from the App release pages')
 
 
 def check_links(path, links):
     route = path.relative_to(PUBLIC).as_posix().removesuffix('index.html')
     for link in links:
-        if link == 'mailto:mily@qmm.ee' and route in ('privacy/', 'support/'):
+        if link == 'mailto:' + EMAIL and route in ('privacy/', 'support/'):
             continue
         if link in ALLOWED.get(route, set()):
             continue
@@ -199,6 +240,8 @@ def check(base):
         path = PUBLIC / route / 'index.html'
         html = path.read_text(encoding='utf-8')
         page = Page(html)
+        check_studio_copy(route, ' '.join(page.text))
+        check_studio_copy('metadata', '. '.join(page.titles + list(page.tags.values())))
         check_links(path, page.links)
         check_store(route, page)
         if set(ALLOWED.get(route, ())) - set(page.links):
@@ -215,6 +258,8 @@ def check(base):
             raise ValueError(f'Unexpected content in {path}')
         if route in {'privacy/', 'support/'}:
             check_release(route, page, html)
+            if import_page(SOURCE / route / 'index.html') != html:
+                raise ValueError(f'/{route} differs from the reviewed release source')
         elif route == 'dreams/':
             if 'noindex,follow' not in html or 'nightly.js' not in page.links:
                 raise ValueError('Missing legacy handoff')
@@ -236,25 +281,17 @@ def check(base):
                     published = response.read().decode('utf-8')
                     live = Page(published)
                     check_store(route, live)
-                    if route == 'support/' and AVAILABILITY not in published:
-                        raise ValueError(f'{url} missing App Store availability note')
+                    if route in {'privacy/', 'support/'}:
+                        check_release(route, live, published)
                     if route != 'dreams/':
                         check_metadata(route, live, published)
                         final = urlsplit(response.geturl())
                         requested = urlsplit(url)
-                        if (final.netloc != requested.netloc or final.path.removesuffix('index.html') != '/' + route
+                        if (final.scheme != requested.scheme or final.netloc != requested.netloc
+                                or final.path.removesuffix('index.html') != '/' + route
                                 or live.tags != page.tags or live.titles != page.titles):
                             raise ValueError(f'{url} has unexpected final address or metadata')
-                    expected = page.text
-                    # Compare the edge's public placeholder only when every contact
-                    # is protected. The rendered mailto links need a browser check.
-                    if route in {'privacy/', 'support/'} and 'data-cfemail=' in published:
-                        count = expected.count('mily@qmm.ee')
-                        if published.count('data-cfemail=') != count or sum(
-                                link.startswith('/cdn-cgi/l/email-protection#') for link in live.links) != count:
-                            raise ValueError(f'{url} has unexpected contact markup')
-                        expected = ' '.join(expected).replace('mily@qmm.ee', '[email protected]').split()
-                    if response.status != 200 or live.text != expected:
+                    if response.status != 200 or live.text != page.text:
                         raise ValueError(f'{url} has unexpected content. Check redirects and caching.')
         print(f'OK /{route}  {title}')
     for css in PUBLIC.rglob('*.css'):
@@ -266,6 +303,7 @@ def check(base):
     if 'Sitemap: https://seep.im/sitemap.xml' not in (PUBLIC / 'robots.txt').read_text():
         raise ValueError('Missing sitemap in robots.txt')
     discovery = (PUBLIC / 'llms.txt').read_text()
+    check_studio_copy('llms.txt', discovery)
     if 'apps.apple.com' in discovery.lower():
         raise ValueError('Keep the App Store URL on the homepage and guides only')
     required = locations | SERIES | LISTS | (READ_LINKS - {READER + 'llms.txt'})

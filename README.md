@@ -1,6 +1,8 @@
 # seep.im
 
-Seep: Dream Journal 1.2.0 的英文静态官网。App 支持运行 iOS 17 及以上版本的 iPhone。首屏提供 App Store 下载入口和七秒明信片预览，继续隐藏中文切换。网站不接收私人梦境，字体、徽章和样片由本站提供。
+Seep: Dream Journal 1.4.0 的英文静态官网。App 支持运行 iOS 17 及以上版本的 iPhone。首屏提供 App Store 下载入口和七秒明信片预览，继续隐藏中文切换。网站不接收私人梦境，字体、徽章和样片由本站提供。
+
+用户可以离线记梦。Dream Studio 在本机保留独立副本，用户核对并明确同意后，才将选定段落发给 Seep Guru 和 OpenAI。插画和 AI 朗读分别授权。阅读站及其工具无法访问日记。完整政策位于 [Privacy](https://seep.im/privacy/)，其中链接到 [Guru 的功能说明](https://api.seep.im/v3/enhance/privacy)。
 
 ## 下载与体验
 
@@ -23,9 +25,21 @@ python3 -m http.server 4173 --bind 127.0.0.1 --directory public
 
 - `public/index.html`、`site.css`、`site.js` 控制首页。插画和界面使用虚构样例。四段视频由 SeaHouse、Dock、Mist、Above 转码为 720 × 1280、24 fps、七秒无声 H.264。每次点播仅请求选中的视频。
 - `public/assets/fonts/` 包含由 Fontsource 5.3.1 分发的 DM Sans 与 EB Garamond 拉丁字形及相应 OFL 许可。
-- 在此仓库执行 `python3 scripts/sync_pages.py`，默认从 `../seep/harness/.build/app-store/1.2.0/pages/` 导入。也可传入解压后含 `privacy/` 与 `support/` 的目录。脚本校验 1.2.0 版本、隐私七节和支持九节，保留提审正文，补充元数据、页眉返回链接及正文之外的商店地区提示。连续导入两次应无变化。请勿用交接包覆盖整站。
-- 切换发布版本时，先核对阅读进度、选择、书签、完成记录、设备备份和独立清除阅读数据的说明。用户可在 Library 选择 Clear reading data 并确认，草稿与 Collection 得以保留。同步更新导入器、检查脚本及本说明后，复查主域与 www 的隐私、支持、联系方式和返回链接。
-- 运行 `python3 scripts/check_site.py` 检查本地链接、媒体文件及两份提审页。同级目录有提审原件时也会比对。运行 `python3 scripts/check_site.py --base http://127.0.0.1:4173/` 可验证七个页面的目录和 index.html 正文，包括目录网址和带 index.html 的网址。
+- 首页 Create 插图来自 1.4.0 (16) 商店素材的 `store/large/01-journal.png`，使用虚构示例。不要发布内部审核记录、密钥或真实请求。
+- 隐私十节和支持十四问的源文件位于 [releases/1.4.0/pages](releases/1.4.0/pages/)，基于 EN/3 0.3.0 交接稿和 1.4.0 (16) 的界面修订。改动这两份文件后运行 `python3 scripts/sync_pages.py` 生成网页。导入时补充元数据、主页链接、邮箱标记及支持页的商店地区提示。原始交接包保持不动。
+- `python3 scripts/check_site.py` 必须读取两份版本化源文件，逐页比对生成结果、授权、处理方、留存期、删除操作和独立清除阅读数据的说明。用 `--base http://127.0.0.1:4173/` 复查七个页面的目录与 index.html 两种地址。
+- 要向同级 iOS 工程交付时，按下列步骤导出并复核。指定目录内的两页必须与版本化原件一致，重复生成的两组 SHA-256 应相同。仅维护官网时无需相邻工程。
+
+```sh
+python3 scripts/sync_pages.py --export-ios
+python3 scripts/sync_pages.py ../seep/harness/.build/app-store/1.4.0/pages
+shasum -a 256 public/privacy/index.html public/support/index.html
+python3 scripts/sync_pages.py
+shasum -a 256 public/privacy/index.html public/support/index.html
+python3 scripts/check_site.py
+```
+
+发布时核对政策生效日、App 的授权与撤回流程、Guru 线上说明、处理方及各类数据保留期限。切换版本时同步更新导入器、Python 和浏览器检查、界面截图、本说明。回退其他改动时保留适用于 Dream Studio 的完整政策和支持说明。
 
 ## Seep Read 与智能体接入
 
@@ -50,9 +64,9 @@ App 内置四篇离线英文作品，包括独立短篇 How Far the Bear Can Rea
 ## 搜索、分享和阅读站验收
 
 - 两篇英文指南在 `public/guides/`。站点地图仅列首页、两篇指南、隐私、支持与助手页。旧入口继续保留 noindex。首页与指南使用普通超链接，访客点击前不连接阅读站。只在助手页提供 Reader MCP 地址。
-- `public/_headers` 只允许同源脚本，禁止页面发起后台连接。首页、指南和故事入口使用 no-transform 限制边缘插入统计脚本。隐私和支持保留 Cloudflare 邮箱保护，因此边缘仍可能插入外部脚本标签，浏览器必须在发出请求前阻止它。验收时同时检查真实网络请求和邮箱链接。
+- `public/_headers` 只允许同源脚本，禁止页面发起后台连接。首页、指南和故事入口使用 no-transform 限制边缘插入统计脚本。隐私和支持页中仅公开联系地址使用 Cloudflare 的 `email_off` 标记，确保关闭脚本也能阅读地址和使用邮件链接。验证隐私页两处、支持页一处收件地址，并检查 Guru 通知仅在点击后打开，且不带来源信息。
 - 公开分享卡片位于 `public/assets/share/`。可用 `node scripts/share_cards.cjs` 从官网静帧、字体和文字重新渲染六张 1200 × 630 JPEG。脚本使用 Playwright 与 Chromium，已安装 Chrome 时可以设置 `CHROME_PATH`。
-- 在运行中的本地静态服务上执行 `python3 scripts/check_site.py --base http://127.0.0.1:4173/` 和 `SCREEN_DIR=output/first-visit/local node scripts/check_layout.cjs`。在 320 × 568、390 × 844 和 1280 × 800 下检查首屏下载和播放入口、四段样片、换向和错误恢复、关闭后的焦点、直接访问 `#app`、键盘和无脚本操作。
+- 在运行中的本地静态服务上执行 `python3 scripts/check_site.py --base http://127.0.0.1:4173/` 和 `SCREEN_DIR=output/studio-release/local node scripts/check_layout.cjs`。在 320 × 568、390 × 844 和 1280 × 800 下检查首屏下载和播放入口、四段样片、换向和错误恢复、关闭后的焦点、直接访问 `#app`、隐私及支持长文、键盘和无脚本操作。
 - 发布前先执行 `python3 scripts/check_reader.py`。它仅使用公开样例，在维护环境检查阅读站原文和 Reader 的只读工具。接口未通过时撤下对应说明，保留已验证的普通链接。系列入口可回退到书库的 `#pocket-worlds` 和 `#night-train`，无法访问的书单先隐藏，同步更新外链清单。
 - 在分支的 Cloudflare Pages 预览通过下列检查后合并到 main。把 BASE 换为预览地址，发布后用 `https://seep.im/` 重跑。另用 `https://www.seep.im/` 核实提审入口和邮箱。确认上一正常版本可回退。发现错篇、额外请求、隐私或政策问题时先回退官网，保留当前 App 版本的提审正文。
 - 本次沿用四个原有视频。`pages.dev` 有时对 Range 请求返回完整 MP4，因此预览检查要求本地、预览与正式文件逐字节相同，且正式域名的首尾两段都返回 206、正确的 Content-Range 和对应数据。若更换视频，应先在可分段访问的测试域名核验新文件，再更新比对基线。
@@ -60,7 +74,7 @@ App 内置四篇离线英文作品，包括独立短篇 How Far the Bear Can Rea
 ```sh
 python3 scripts/check_site.py --base "$BASE"
 python3 scripts/check_pages.py "$BASE"
-SCREEN_DIR=output/first-visit/release node scripts/check_layout.cjs "$BASE"
+SCREEN_DIR=output/studio-release/release node scripts/check_layout.cjs "$BASE"
 ```
 
 观察前后各完整 28 天。分别记录各主机自然搜索表现、两条指南的抓取状态、可见非品牌查询的点击和独立会话的引用准确性。后台缺失的指标记未知，不据此推测安装数。

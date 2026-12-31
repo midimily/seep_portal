@@ -6,12 +6,15 @@ from pathlib import Path
 import re
 
 ROOT = Path(__file__).resolve().parents[1]
-RELEASE = '1.2.0'
-SOURCE = ROOT.parent / 'seep/harness/.build/app-store' / RELEASE / 'pages'
-SECTIONS = {'privacy': 7, 'support': 9}
+RELEASE = '1.4.0'
+SOURCE = ROOT / 'releases' / RELEASE / 'pages'
+IOS_PAGES = ROOT.parent / 'seep/harness/.build/app-store' / RELEASE / 'pages'
+SECTIONS = {'privacy': 10, 'support': 14}
+NOTICE = 'https://api.seep.im/v3/enhance/privacy'
+EMAIL = 'mily@qmm.ee'
 INFO = {
-    'privacy': ('Privacy Policy', 'Learn how Seep stores your journal, reading progress and bookmarks on iPhone, what backups may include and how to clear reading data separately.', 'a lantern in a misty forest'),
-    'support': ('Seep Support', 'Get help saving dreams, reading offline, finding bookmarks, clearing reading history and exporting a wallpaper or video in Seep for iPhone.', 'a lantern above the rooftops'),
+    'privacy': ('Privacy Policy', 'See what stays on your iPhone, how optional Dream Studio uses Seep Guru and OpenAI, and how to delete your copies.', 'a lantern in a misty forest'),
+    'support': ('Seep Support', 'Get help with Dream Studio, request recovery and deletion, offline reading, journal entries and postcard exports on iPhone.', 'a lantern above the rooftops'),
 }
 
 
@@ -46,6 +49,15 @@ def import_page(path):
         raise ValueError(f'Unexpected metadata in {path}')
     if html.count('<section>') != SECTIONS[route] or f'iPhone {RELEASE}</p>' not in html:
         raise ValueError(f'{path} does not match the reviewed {RELEASE} release. Check the policy baseline first.')
+    if html != (SOURCE / route / 'index.html').read_text(encoding='utf-8'):
+        raise ValueError(f'{path} differs from the versioned release. Review the changes in {SOURCE} first.')
+    if route == 'privacy' and html.count(f'href="{NOTICE}"') != 1:
+        raise ValueError('Missing or duplicate Dream Studio notice link')
+    # Keep these public addresses readable even when JavaScript is disabled.
+    contact = f'<a href="mailto:{EMAIL}">{EMAIL}</a>'
+    if html.count(contact) != (2 if route == 'privacy' else 1):
+        raise ValueError(f'Unexpected contact markup in {path}')
+    html = html.replace(contact, f'<!--email_off-->{contact}<!--/email_off-->')
     html = html.replace('</head>', metadata(route, title[0]) + '\n</head>')
     if route == 'support':
         # Keep the approved FAQ intact. Storefront availability is a website note.
@@ -66,8 +78,18 @@ def import_page(path):
 if __name__ == '__main__':
     parser = ArgumentParser(description=__doc__)
     parser.add_argument('source', nargs='?', type=Path, default=SOURCE)
+    parser.add_argument('--export-ios', action='store_true',
+                        help='Also stage the two reviewed source files for the sibling iOS release')
     args = parser.parse_args()
-    results = {page: import_page(args.source / page / 'index.html') for page in ('privacy', 'support')}
+    results = {page: import_page(args.source / page / 'index.html') for page in SECTIONS}
+    if args.export_ios:
+        if not (ROOT.parent / 'seep/harness/store').is_dir():
+            parser.error('No sibling Seep iOS checkout found')
+        for page in SECTIONS:
+            target = IOS_PAGES / page / 'index.html'
+            target.parent.mkdir(parents=True, exist_ok=True)
+            target.write_bytes((SOURCE / page / 'index.html').read_bytes())
+            print(target)
     for page, html in results.items():
         target = ROOT / 'public' / page / 'index.html'
         target.parent.mkdir(parents=True, exist_ok=True)

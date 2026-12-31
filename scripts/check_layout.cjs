@@ -9,6 +9,10 @@ const base = new URL(process.argv[2] || 'http://127.0.0.1:4173/');
 const dir = process.env.SCREEN_DIR;
 const store = 'https://apps.apple.com/app/id6849836856';
 const read = 'https://read.seep.im/';
+const notice = 'https://api.seep.im/v3/enhance/privacy';
+const noticeLink = 'main a[href="' + notice + '"]';
+const contact = 'mily@qmm.ee';
+const sections = {privacy:10, support:14};
 const download = 'a[href="' + store + '"]';
 const badge = '.hero .actions ' + download;
 const appLink = '#app .steps ' + download;
@@ -45,6 +49,56 @@ async function firstScreen(page) {
   assert.match(await page.locator('.hero .private').innerText(), /No account needed.*iOS 17\+/);
 }
 
+async function tabTo(page, selector) {
+  const target = page.locator(selector);
+  const limit = await page.locator('a,button,[tabindex]').count() + 1;
+  for (let i = 0; i < limit; i++) {
+    if (await target.evaluate(el => el === document.activeElement)) {
+      assert.ok(await target.evaluate(el => el.matches(':focus-visible')), selector+' lacks visible focus');
+      return;
+    }
+    await page.keyboard.press('Tab');
+  }
+  assert.fail(selector+' not reachable with Tab');
+}
+
+async function checkPolicy(page, key) {
+  const main = page.locator('main');
+  assert.equal(await main.locator('section').count(), sections[key]);
+  const text = await main.innerText();
+  assert.match(text,/iPhone 1\.4\.0\b/i);
+  for (const phrase of ['Clear reading data', 'Dream Studio', 'OpenAI', 'Send for AI reading']) {
+    assert.ok(text.includes(phrase), key+' missing '+phrase);
+  }
+  // Verify the actual mailto destination and the accessible address, even
+  // when the browser can't run Cloudflare's email decoder.
+  const emails = main.getByRole('link', {name:contact, exact:true});
+  await emails.first().waitFor();
+  const count = key==='privacy' ? 2 : 1;
+  assert.equal(await emails.count(), count);
+  assert.equal(await page.locator('a[href^="mailto:"]').count(), count);
+  for (let i=0; i<count; i++) {
+    const link = emails.nth(i);
+    assert.ok(await link.isVisible());
+    assert.equal((await link.innerText()).trim(), contact);
+    assert.equal(await link.getAttribute('href'), 'mailto:'+contact);
+  }
+  if (key==='privacy') {
+    const link = page.locator(noticeLink);
+    assert.equal(await link.count(),1);
+    assert.ok(await link.isVisible());
+    assert.match(await link.innerText(), /notice/i);
+  }
+}
+
+async function checkParagraphs(page, key) {
+  const clipped = await page.locator('main section p').evaluateAll(items =>
+    items.filter(p => !p.clientHeight || p.scrollHeight > p.clientHeight + 1 ||
+      p.scrollWidth > p.clientWidth + 1 || getComputedStyle(p).visibility !== 'visible')
+      .map(p => p.closest('section').querySelector('h2')?.innerText));
+  assert.deepEqual(clipped, [], key+' clipped paragraphs at '+page.viewportSize().width+'px');
+}
+
 async function play(page, clip, media) {
   await inView(page, playerLink);
   await page.waitForFunction(name => {
@@ -77,7 +131,7 @@ async function check() {
         if (url.origin !== base.origin) {
           outgoing.push([url.href, req.isNavigationRequest(), req.headers().referer]);
           const body = url.origin===new URL(read).origin ?
-            '<a href="'+base.href+'#app">Seep for iPhone</a>' : '<title>App Store destination</title>';
+            '<a href="'+base.href+'#app">Seep for iPhone</a>' : '<title>External destination</title>';
           return route.fulfill({body,contentType:'text/html'});
         }
         if (url.pathname.endsWith('.mp4')) {
@@ -101,6 +155,14 @@ async function check() {
       await Promise.all([tab.waitForURL(target), trigger()]);
       assert.deepEqual(outgoing.splice(0),[[target,true,undefined]]);
     }
+    async function visitNotice(tab) {
+      const privacy = tab.url();
+      await tabTo(tab, noticeLink);
+      await leave(tab,()=>tab.keyboard.press('Enter'),notice);
+      await tab.goBack();
+      assert.equal(tab.url(),privacy);
+      await checkPolicy(tab,'privacy');
+    }
     for (const [key, slug] of Object.entries(pages)) {
       const url = new URL(slug,base).href;
       media.length = 0;
@@ -111,11 +173,14 @@ async function check() {
       });
       assert.equal(await page.locator('link[rel=canonical]').getAttribute('href'), 'https://seep.im/'+slug);
       assert.equal(await page.locator('h1').count(),1);
-      if (['privacy','support'].includes(key)) {
-        await page.locator('a[href="mailto:mily@qmm.ee"]').first().waitFor();
-        assert.equal(await page.locator('a[href="mailto:mily@qmm.ee"]').count(),key==='privacy'?2:1);
-        assert.equal(await page.locator('main section').count(),key==='privacy'?7:9);
-        assert.match(await page.locator('main').innerText(), /Clear reading data/);
+      if (key in sections) await checkPolicy(page,key);
+      if (key==='home' || key==='journal' || key==='postcard') {
+        const copy = await page.locator(key==='home' ? '.storage' : '.instructions').innerText();
+        assert.match(copy,/Dream Studio/);
+        if (key==='home') {
+          assert.match(copy,/Seep Guru/);
+          assert.match(copy,/OpenAI/);
+        }
       }
       const readerLinks = page.locator('a[href^="'+read+'"]');
       assert.ok(await readerLinks.evaluateAll(links => links.every(link =>
@@ -129,6 +194,7 @@ async function check() {
         });
         const size = await page.evaluate(() => document.documentElement.scrollWidth);
         assert.equal(size,viewport.width, key+' layout at '+viewport.width);
+        if (key in sections) await checkParagraphs(page,key);
         if (key==='home') {
           await firstScreen(page);
           await screen(page,'hero-'+viewport.width);
@@ -139,13 +205,9 @@ async function check() {
       assert.deepEqual(outgoing, [], 'Unexpected cross-site request on '+key);
       await page.keyboard.press('Tab');
       assert.ok(await page.evaluate(() => document.activeElement.matches(':focus-visible')));
+      if (key==='privacy') await visitNotice(page);
       if (key==='home') {
-        let tries = 0;
-        while (!await page.locator(badge).evaluate(a => a===document.activeElement)) {
-          assert.ok(++tries < 20, 'Badge not reachable with Tab');
-          await page.keyboard.press('Tab');
-        }
-        assert.ok(await page.locator(badge).evaluate(a => a.matches(':focus-visible')));
+        await tabTo(page,badge);
         await leave(page,()=>page.keyboard.press('Enter'),store);
         await page.goBack();
         assert.equal(page.url(),url);
@@ -232,6 +294,12 @@ async function check() {
       assert.deepEqual(outgoing.splice(0),[[source,true,undefined]]);
     }
     const offline = await newPage(false);
+    for (const key of Object.keys(sections)) {
+      await offline.goto(new URL(pages[key],base).href);
+      await checkPolicy(offline,key);
+      if (key==='privacy') await visitNotice(offline);
+      assert.deepEqual(outgoing, []);
+    }
     for (const key of ['home','journal','postcard']) {
       media.length = 0;
       await offline.goto(new URL(pages[key],base).href);
@@ -251,7 +319,7 @@ async function check() {
       await leave(offline,()=>offline.locator(key==='home'?badge:'.instructions '+download).click(),store);
     }
     assert.deepEqual(errors, []);
-    console.log('OK first screen, reader history, no-script navigation, playback, errors, focus and referrer');
+    console.log('OK first screen, reader history, 1.4.0 contacts and notice with/without JS, playback, errors, focus and referrer');
   } finally { await browser.close(); }
 }
 check().catch(e=>{console.error(e); process.exitCode=1;});

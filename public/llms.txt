@@ -4,11 +4,12 @@
 
 ## Product
 
-- [Seep for iPhone](https://seep.im/): save words without an account. Seep has no cloud sync and does not upload journals to Seep Read. Device backups and transfers depend on Apple settings.
+- [Seep for iPhone](https://seep.im/) supports offline journaling without an account. Dream Studio can send a reviewed passage to Seep Guru and OpenAI with explicit permission. The public Seep Read library and its tools cannot read your journal.
+- Apple backups may include journal entries, depending on settings. Studio copies are separate and excluded from device backup.
 - [How to Keep a Dream Journal on iPhone](https://seep.im/guides/keep-a-dream-journal/): save a fragment and find it again in Collection.
 - [Make a Seven-Second Dream Postcard](https://seep.im/guides/dream-postcard/): compare two silent samples, preview a wallpaper or video and choose whether to share.
-- [App privacy](https://seep.im/privacy/): how private entries are handled.
-- [Support](https://seep.im/support/): contact and help.
+- [App privacy](https://seep.im/privacy/) explains local storage, Dream Studio consent, retention and deletion.
+- [Support](https://seep.im/support/) explains how to recover a request, remove a copy or contact Seep.
 
 Seep for iPhone includes four offline stories, including the first three nights of The Night Train. The complete library is on Seep Read. Web choices and bookmarks stay in the current browser and do not sync with the app. Clearing reading data in the app leaves the draft and journal intact.
 
