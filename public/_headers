@@ -2,8 +2,7 @@
   Referrer-Policy: no-referrer
   Content-Security-Policy: script-src 'self'; connect-src 'none'; object-src 'none'; base-uri 'self'
 
-# Prevent automatic analytics injection on pages without protected contact links.
-# The policy above blocks external scripts while preserving same-origin email decoding.
+# Prevent automatic analytics injection and keep public mail links usable without JS.
 /
   Cache-Control: public, max-age=0, must-revalidate, no-transform
 
@@ -11,4 +10,10 @@
   Cache-Control: public, max-age=0, must-revalidate, no-transform
 
 /dreams/*
+  Cache-Control: public, max-age=0, must-revalidate, no-transform
+
+/privacy/*
+  Cache-Control: public, max-age=0, must-revalidate, no-transform
+
+/support/*
   Cache-Control: public, max-age=0, must-revalidate, no-transform

@@ -84,8 +84,8 @@ def check_pages(base):
                     assert response.headers.get('Referrer-Policy') == 'no-referrer', url
                     policy = response.headers.get('Content-Security-Policy', '').split(';')
                     assert {"script-src 'self'", "connect-src 'none'"} <= {rule.strip() for rule in policy}, url
-                    if route not in ('privacy/', 'support/'):
-                        assert 'no-transform' in response.headers.get('Cache-Control', ''), url
+                    assert 'no-transform' in response.headers.get('Cache-Control', ''), url
+                    assert b'static.cloudflareinsights.com/' not in data, url
                     page = Page(data.decode())
                     check_store(route, page)
                     assert page.canonicals == [SITE + route] and page.h1 == [PAGES[route]], url

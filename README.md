@@ -64,7 +64,7 @@ App 内置四篇离线英文作品，包括独立短篇 How Far the Bear Can Rea
 ## 搜索、分享和阅读站验收
 
 - 两篇英文指南在 `public/guides/`。站点地图仅列首页、两篇指南、隐私、支持与助手页。旧入口继续保留 noindex。首页与指南使用普通超链接，访客点击前不连接阅读站。只在助手页提供 Reader MCP 地址。
-- `public/_headers` 只允许同源脚本，禁止页面发起后台连接。首页、指南和故事入口使用 no-transform 限制边缘插入统计脚本。隐私和支持页中仅公开联系地址使用 Cloudflare 的 `email_off` 标记，确保关闭脚本也能阅读地址和使用邮件链接。验证隐私页两处、支持页一处收件地址，并检查 Guru 通知仅在点击后打开，且不带来源信息。
+- `public/_headers` 只允许同源脚本，禁止页面发起后台连接。首页、指南、故事入口、隐私页和支持页均使用 no-transform 限制边缘插入统计脚本。隐私和支持页中仅公开联系地址使用 Cloudflare 的 `email_off` 标记，确保关闭脚本也能阅读地址和使用邮件链接。验证隐私页两处、支持页一处收件地址，并检查 Guru 通知仅在点击后打开，且不带来源信息。
 - 公开分享卡片位于 `public/assets/share/`。可用 `node scripts/share_cards.cjs` 从官网静帧、字体和文字重新渲染六张 1200 × 630 JPEG。脚本使用 Playwright 与 Chromium，已安装 Chrome 时可以设置 `CHROME_PATH`。
 - 在运行中的本地静态服务上执行 `python3 scripts/check_site.py --base http://127.0.0.1:4173/` 和 `SCREEN_DIR=output/studio-release/local node scripts/check_layout.cjs`。在 320 × 568、390 × 844 和 1280 × 800 下检查首屏下载和播放入口、四段样片、换向和错误恢复、关闭后的焦点、直接访问 `#app`、隐私及支持长文、键盘和无脚本操作。
 - 发布前先执行 `python3 scripts/check_reader.py`。它仅使用公开样例，在维护环境检查阅读站原文和 Reader 的只读工具。接口未通过时撤下对应说明，保留已验证的普通链接。系列入口可回退到书库的 `#pocket-worlds` 和 `#night-train`，无法访问的书单先隐藏，同步更新外链清单。
